@@ -1,0 +1,33 @@
+# Dependencies
+/node_modules
+/web/node_modules
+/sc/lib
+
+# Next.js
+/web/.next/
+/web/out/
+
+# Foundry
+/sc/out
+/sc/cache
+/sc/broadcast
+
+# Local Environment Variables
+.env
+.env*.local
+*.env
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
