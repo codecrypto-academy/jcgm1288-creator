@@ -33,7 +33,7 @@ contract SupplyChainTest is Test {
 
     function testUserRegistration() public {
         vm.startPrank(producer);
-        supplyChain.requestUserRole("Producer Bob", "Producer");
+        supplyChain.requestUserRole("Producer");
         SupplyChain.User memory userInfo = supplyChain.getUserInfo(producer);
         assertEq(userInfo.userAddress, producer);
         assertEq(uint(userInfo.role), uint(SupplyChain.UserRole.Producer));
@@ -43,22 +43,22 @@ contract SupplyChainTest is Test {
 
     function testAdminApproveAndRejectUser() public {
         vm.prank(producer);
-        supplyChain.requestUserRole("Producer Bob", "Producer");
+        supplyChain.requestUserRole("Producer");
 
-        vm.prank(admin);
+        vm.startPrank(admin);
         supplyChain.changeStatusUser(producer, SupplyChain.UserStatus.Approved);
         SupplyChain.User memory userInfo = supplyChain.getUserInfo(producer);
         assertEq(uint(userInfo.status), uint(SupplyChain.UserStatus.Approved));
 
-        vm.prank(admin);
         supplyChain.changeStatusUser(producer, SupplyChain.UserStatus.Rejected);
         userInfo = supplyChain.getUserInfo(producer);
         assertEq(uint(userInfo.status), uint(SupplyChain.UserStatus.Rejected));
+        vm.stopPrank();
     }
 
     function testOnlyAdminCanChangeStatus() public {
         vm.prank(producer);
-        supplyChain.requestUserRole("Producer Bob", "Producer");
+        supplyChain.requestUserRole("Producer");
 
         vm.startPrank(factory);
         vm.expectRevert("Only admin can call this function");
@@ -68,12 +68,12 @@ contract SupplyChainTest is Test {
     
     function testGetUserInfo() public {
         vm.prank(producer);
-        supplyChain.requestUserRole("Producer Bob", "Producer");
+        supplyChain.requestUserRole("Producer");
         SupplyChain.User memory user = supplyChain.getUserInfo(producer);
-        assertEq(user.name, "Producer Bob");
+        assertEq(user.userAddress, producer);
     }
 
-    function testIsAdmin() public {
+    function testIsAdmin() public view {
         assertTrue(supplyChain.isAdmin(admin));
         assertFalse(supplyChain.isAdmin(producer));
     }
@@ -84,7 +84,7 @@ contract SupplyChainTest is Test {
 
     function testUnapprovedUserCannotCreateToken() public {
         vm.prank(unapprovedUser);
-        supplyChain.requestUserRole("Unapproved", "Producer");
+        supplyChain.requestUserRole("Producer");
         
         vm.startPrank(unapprovedUser);
         vm.expectRevert("User not approved");
@@ -94,14 +94,14 @@ contract SupplyChainTest is Test {
 
     function testCreateTokenByProducer() public {
         vm.prank(producer);
-        supplyChain.requestUserRole("Producer", "Producer");
+        supplyChain.requestUserRole("Producer");
         vm.prank(admin);
         supplyChain.changeStatusUser(producer, SupplyChain.UserStatus.Approved);
 
         vm.prank(producer);
         supplyChain.createToken("Wheat", 100, "Organic", 0);
         
-        (uint id, string memory name, , , , ) = supplyChain.getToken(1);
+        (uint id, string memory name, , , , ,) = supplyChain.getToken(1);
         assertEq(id, 1);
         assertEq(name, "Wheat");
         assertEq(supplyChain.getTokenBalance(1, producer), 100);
@@ -110,12 +110,12 @@ contract SupplyChainTest is Test {
     function testCreateTokenByFactoryWithParent() public {
         // Approve producer and factory
         vm.prank(producer);
-        supplyChain.requestUserRole("Producer", "Producer");
+        supplyChain.requestUserRole("Producer");
         vm.prank(admin);
         supplyChain.changeStatusUser(producer, SupplyChain.UserStatus.Approved);
 
         vm.prank(factory);
-        supplyChain.requestUserRole("Factory", "Factory");
+        supplyChain.requestUserRole("Factory");
         vm.prank(admin);
         supplyChain.changeStatusUser(factory, SupplyChain.UserStatus.Approved);
 
@@ -127,22 +127,24 @@ contract SupplyChainTest is Test {
         vm.prank(factory);
         supplyChain.createToken("Flour", 50, "Processed", 1); // Token ID 2
 
-        (uint id, , , , uint parentId, ) = supplyChain.getToken(2);
+        (uint id, , , , uint parentId, ,) = supplyChain.getToken(2);
         assertEq(id, 2);
         assertEq(parentId, 1);
     }
 
     function testGetUserTokens() public {
         vm.prank(producer);
-        supplyChain.requestUserRole("Producer", "Producer");
+        supplyChain.requestUserRole("Producer");
         vm.prank(admin);
         supplyChain.changeStatusUser(producer, SupplyChain.UserStatus.Approved);
         
-        vm.prank(producer);
+        vm.startPrank(producer);
         supplyChain.createToken("Token1", 10, "", 0);
         supplyChain.createToken("Token2", 20, "", 0);
 
         uint[] memory tokens = supplyChain.getUserTokens(producer);
+        vm.stopPrank();
+
         assertEq(tokens.length, 2);
         assertEq(tokens[0], 1);
         assertEq(tokens[1], 2);
@@ -155,12 +157,13 @@ contract SupplyChainTest is Test {
     function testTransferFromProducerToFactory() public {
         // Setup users
         vm.prank(producer);
-        supplyChain.requestUserRole("P", "Producer");
+        supplyChain.requestUserRole("Producer");
         vm.prank(factory);
-        supplyChain.requestUserRole("F", "Factory");
-        vm.prank(admin);
+        supplyChain.requestUserRole("Factory");
+        vm.startPrank(admin);
         supplyChain.changeStatusUser(producer, SupplyChain.UserStatus.Approved);
         supplyChain.changeStatusUser(factory, SupplyChain.UserStatus.Approved);
+        vm.stopPrank();
 
         // Producer creates token
         vm.prank(producer);
@@ -185,12 +188,14 @@ contract SupplyChainTest is Test {
 
     function testRejectTransfer() public {
         vm.prank(producer);
-        supplyChain.requestUserRole("P", "Producer");
+        supplyChain.requestUserRole("Producer");
         vm.prank(factory);
-        supplyChain.requestUserRole("F", "Factory");
-        vm.prank(admin);
+        supplyChain.requestUserRole("Factory");
+        vm.startPrank(admin);
         supplyChain.changeStatusUser(producer, SupplyChain.UserStatus.Approved);
         supplyChain.changeStatusUser(factory, SupplyChain.UserStatus.Approved);
+        vm.stopPrank();
+
         vm.prank(producer);
         supplyChain.createToken("Wheat", 100, "", 0);
         vm.prank(producer);
@@ -207,12 +212,14 @@ contract SupplyChainTest is Test {
 
     function testTransferInsufficientBalance() public {
         vm.prank(producer);
-        supplyChain.requestUserRole("P", "Producer");
+        supplyChain.requestUserRole("Producer");
         vm.prank(factory);
-        supplyChain.requestUserRole("F", "Factory");
-        vm.prank(admin);
+        supplyChain.requestUserRole("Factory");
+        vm.startPrank(admin);
         supplyChain.changeStatusUser(producer, SupplyChain.UserStatus.Approved);
         supplyChain.changeStatusUser(factory, SupplyChain.UserStatus.Approved);
+        vm.stopPrank();
+
         vm.prank(producer);
         supplyChain.createToken("Wheat", 100, "", 0);
 
@@ -224,12 +231,13 @@ contract SupplyChainTest is Test {
     function testInvalidRoleTransfer() public {
         // Setup users
         vm.prank(producer);
-        supplyChain.requestUserRole("P", "Producer");
+        supplyChain.requestUserRole("Producer");
         vm.prank(retailer);
-        supplyChain.requestUserRole("R", "Retailer");
-        vm.prank(admin);
+        supplyChain.requestUserRole("Retailer");
+        vm.startPrank(admin);
         supplyChain.changeStatusUser(producer, SupplyChain.UserStatus.Approved);
         supplyChain.changeStatusUser(retailer, SupplyChain.UserStatus.Approved);
+        vm.stopPrank();
         
         vm.prank(producer);
         supplyChain.createToken("Wheat", 100, "", 0);
@@ -240,14 +248,46 @@ contract SupplyChainTest is Test {
     }
 
     function testConsumerCannotTransfer() public {
+        // 1. Setup participants
+        vm.prank(retailer);
+        supplyChain.requestUserRole("Retailer");
         vm.prank(consumer);
-        supplyChain.requestUserRole("C", "Consumer");
-        vm.prank(admin);
-        supplyChain.changeStatusUser(consumer, SupplyChain.UserStatus.Approved);
+        supplyChain.requestUserRole("Consumer");
+        vm.prank(factory);
+        supplyChain.requestUserRole("Factory");
 
+        vm.startPrank(admin);
+        supplyChain.changeStatusUser(retailer, SupplyChain.UserStatus.Approved);
+        supplyChain.changeStatusUser(consumer, SupplyChain.UserStatus.Approved);
+        supplyChain.changeStatusUser(factory, SupplyChain.UserStatus.Approved);
+        vm.stopPrank();
+
+        // 2. Admin (as Producer) creates a token and gets it to the Retailer via a Factory
+        vm.prank(admin);
+        supplyChain.createToken("Final Product", 50, "", 0); // Token ID 1 (Admin is producer)
+
+        vm.prank(admin);
+        supplyChain.transfer(factory, 1, 20); // Admin(Producer) -> Factory
+        vm.prank(factory);
+        supplyChain.acceptTransfer(0);
+
+        vm.prank(factory);
+        supplyChain.transfer(retailer, 1, 15); // Factory -> Retailer
+        vm.prank(retailer);
+        supplyChain.acceptTransfer(1);
+        
+        // 3. Retailer transfers the token to the Consumer
+        vm.prank(retailer);
+        supplyChain.transfer(consumer, 1, 10); // Retailer -> Consumer
         vm.prank(consumer);
+        supplyChain.acceptTransfer(2);
+        
+        // 4. Consumer now has tokens and attempts to transfer them
+        assertEq(supplyChain.getTokenBalance(1, consumer), 10);
+        vm.startPrank(consumer);
         vm.expectRevert("This role cannot transfer tokens");
-        supplyChain.transfer(factory, 1, 10);
+        supplyChain.transfer(factory, 1, 5); // Should fail here
+        vm.stopPrank();
     }
 
     // =========================================================================
@@ -257,8 +297,8 @@ contract SupplyChainTest is Test {
     function testEvents() public {
         vm.prank(producer);
         vm.expectEmit(true, true, true, true);
-        emit SupplyChain.UserRoleRequested(2, producer, "Producer", SupplyChain.UserRole.Producer);
-        supplyChain.requestUserRole("Producer", "Producer");
+        emit SupplyChain.UserRoleRequested(2, producer, SupplyChain.UserRole.Producer);
+        supplyChain.requestUserRole("Producer");
 
         vm.prank(admin);
         vm.expectEmit(true, true, true, true);
@@ -272,7 +312,7 @@ contract SupplyChainTest is Test {
         
         // Setup for transfer
         vm.prank(factory);
-        supplyChain.requestUserRole("F", "Factory");
+        supplyChain.requestUserRole("Factory");
         vm.prank(admin);
         supplyChain.changeStatusUser(factory, SupplyChain.UserStatus.Approved);
 
@@ -290,19 +330,20 @@ contract SupplyChainTest is Test {
     function testCompleteSupplyChainFlow() public {
         // 1. Admin approves all actors
         vm.prank(producer);
-        supplyChain.requestUserRole("P", "Producer");
+        supplyChain.requestUserRole("Producer");
         vm.prank(factory);
-        supplyChain.requestUserRole("F", "Factory");
+        supplyChain.requestUserRole("Factory");
         vm.prank(retailer);
-        supplyChain.requestUserRole("R", "Retailer");
+        supplyChain.requestUserRole("Retailer");
         vm.prank(consumer);
-        supplyChain.requestUserRole("C", "Consumer");
+        supplyChain.requestUserRole("Consumer");
 
-        vm.prank(admin);
+        vm.startPrank(admin);
         supplyChain.changeStatusUser(producer, SupplyChain.UserStatus.Approved);
         supplyChain.changeStatusUser(factory, SupplyChain.UserStatus.Approved);
         supplyChain.changeStatusUser(retailer, SupplyChain.UserStatus.Approved);
         supplyChain.changeStatusUser(consumer, SupplyChain.UserStatus.Approved);
+        vm.stopPrank();
 
         // 2. Producer creates Token A
         vm.prank(producer);
@@ -341,5 +382,90 @@ contract SupplyChainTest is Test {
         assertEq(supplyChain.getTokenBalance(2, retailer), 100);
         assertEq(supplyChain.getTokenBalance(3, retailer), 30);
         assertEq(supplyChain.getTokenBalance(3, consumer), 20);
+    }
+
+    // =========================================================================
+    //                       EDGE CASE TESTS
+    // =========================================================================
+
+    function _setupApprovedProducerAndFactory() internal {
+        vm.prank(producer);
+        supplyChain.requestUserRole("Producer");
+        vm.prank(factory);
+        supplyChain.requestUserRole("Factory");
+        vm.startPrank(admin);
+        supplyChain.changeStatusUser(producer, SupplyChain.UserStatus.Approved);
+        supplyChain.changeStatusUser(factory, SupplyChain.UserStatus.Approved);
+        vm.stopPrank();
+        vm.prank(producer);
+        supplyChain.createToken("Wheat", 100, "", 0);
+    }
+
+    function testTransferZeroAmount() public {
+        _setupApprovedProducerAndFactory();
+        vm.prank(producer);
+        vm.expectRevert("Amount must be greater than 0");
+        supplyChain.transfer(factory, 1, 0);
+    }
+
+    function testTransferToSameAddress() public {
+        _setupApprovedProducerAndFactory();
+        vm.prank(producer);
+        vm.expectRevert("Cannot transfer to yourself");
+        supplyChain.transfer(producer, 1, 50);
+    }
+
+    function testTransferNonExistentToken() public {
+        _setupApprovedProducerAndFactory();
+        vm.prank(producer);
+        vm.expectRevert(); // No specific message, but should fail on balance check
+        supplyChain.transfer(factory, 99, 50);
+    }
+
+    function testAcceptNonExistentTransfer() public {
+        _setupApprovedProducerAndFactory();
+        vm.prank(factory);
+        vm.expectRevert(); // Reverts because the transfer 'to' is address(0) for a non-existent transfer
+        supplyChain.acceptTransfer(99);
+    }
+
+    function testDoubleAcceptTransfer() public {
+        _setupApprovedProducerAndFactory();
+        vm.prank(producer);
+        supplyChain.transfer(factory, 1, 50);
+
+        vm.prank(factory);
+        supplyChain.acceptTransfer(0);
+
+        vm.prank(factory);
+        vm.expectRevert("Transfer not pending");
+        supplyChain.acceptTransfer(0);
+    }
+
+    function testTransferAfterRejection() public {
+        _setupApprovedProducerAndFactory();
+        vm.prank(producer);
+        supplyChain.transfer(factory, 1, 50);
+
+        vm.prank(factory);
+        supplyChain.rejectTransfer(0);
+
+        vm.prank(factory);
+        vm.expectRevert("Transfer not pending");
+        supplyChain.acceptTransfer(0);
+    }
+
+    function testUnapprovedUserCannotTransfer() public {
+        vm.prank(producer);
+        supplyChain.requestUserRole("Producer");
+        vm.prank(factory);
+        supplyChain.requestUserRole("Factory");
+        vm.prank(admin);
+        supplyChain.changeStatusUser(factory, SupplyChain.UserStatus.Approved);
+        // Producer is NOT approved
+
+        vm.prank(producer);
+        vm.expectRevert("User not approved");
+        supplyChain.transfer(factory, 1, 10);
     }
 }

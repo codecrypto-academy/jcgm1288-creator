@@ -17,7 +17,6 @@ contract SupplyChain {
     struct User {
         uint id;
         address userAddress;
-        string name;
         UserRole role;
         UserStatus status;
     }
@@ -28,7 +27,8 @@ contract SupplyChain {
         uint totalSupply;
         string features;
         uint parentId;
-        address owner;
+        address creator;
+        uint dateCreated;
         mapping(address => uint) balance;
     }
 
@@ -39,6 +39,7 @@ contract SupplyChain {
         address from;
         address to;
         TransferStatus status;
+        uint dateCreated;
     }
 
     // =========================================================================
@@ -58,7 +59,7 @@ contract SupplyChain {
     // =========================================================================
     //                                  EVENTS
     // =========================================================================
-    event UserRoleRequested(uint indexed userId, address indexed userAddress, string name, UserRole indexed role);
+    event UserRoleRequested(uint indexed userId, address indexed userAddress, UserRole indexed role);
     event UserStatusChanged(uint indexed userId, address indexed userAddress, UserStatus indexed newStatus);
     event TokenCreated(uint indexed tokenId, string name, uint totalSupply, address indexed owner);
     event TransferRequested(uint indexed transferId, uint tokenId, uint amount, address indexed from, address indexed to);
@@ -89,7 +90,6 @@ contract SupplyChain {
         users[_nextUserId] = User({
             id: _nextUserId,
             userAddress: msg.sender,
-            name: "Admin",
             role: UserRole.Producer, // Admin can also act as a Producer for simplicity
             status: UserStatus.Approved
         });
@@ -103,10 +103,9 @@ contract SupplyChain {
     /**
      * @notice Permite a un usuario no registrado solicitar un rol en el sistema.
      * @dev El usuario quedará en estado `Pending` hasta que un administrador lo apruebe.
-     * @param _name El nombre del usuario o de la organización.
      * @param _role El rol solicitado (Producer, Factory, Retailer, Consumer).
      */
-    function requestUserRole(string memory _name, string memory _role) public {
+    function requestUserRole(string memory _role) public {
         require(addressToUserId[msg.sender] == 0, "User already registered");
 
         UserRole role;
@@ -126,13 +125,12 @@ contract SupplyChain {
         users[_nextUserId] = User({
             id: _nextUserId,
             userAddress: msg.sender,
-            name: _name,
             role: role,
             status: UserStatus.Pending
         });
         addressToUserId[msg.sender] = _nextUserId;
         userAddresses.push(msg.sender);
-        emit UserRoleRequested(_nextUserId, msg.sender, _name, role);
+        emit UserRoleRequested(_nextUserId, msg.sender, role);
     }
 
     /**
@@ -195,7 +193,8 @@ contract SupplyChain {
         tokens[tokenId].totalSupply = _totalSupply;
         tokens[tokenId].features = _features;
         tokens[tokenId].parentId = _parentId;
-        tokens[tokenId].owner = msg.sender;
+        tokens[tokenId].creator = msg.sender;
+        tokens[tokenId].dateCreated = block.timestamp;
         tokens[tokenId].balance[msg.sender] = _totalSupply;
         
         _nextTokenId++;
@@ -212,10 +211,10 @@ contract SupplyChain {
      * @return parentId El ID del token padre.
      * @return owner La dirección del creador del token.
      */
-    function getToken(uint _tokenId) public view returns (uint, string memory, uint, string memory, uint, address) {
+    function getToken(uint _tokenId) public view returns (uint, string memory, uint, string memory, uint, address, uint) {
         require(tokens[_tokenId].id != 0, "Token not found");
         Token storage token = tokens[_tokenId];
-        return (token.id, token.name, token.totalSupply, token.features, token.parentId, token.owner);
+        return (token.id, token.name, token.totalSupply, token.features, token.parentId, token.creator, token.dateCreated);
     }
 
     /**
@@ -268,7 +267,8 @@ contract SupplyChain {
             amount: _amount,
             from: msg.sender,
             to: _to,
-            status: TransferStatus.Pending
+            status: TransferStatus.Pending,
+            dateCreated: block.timestamp
         });
 
         _nextTransferId++;
