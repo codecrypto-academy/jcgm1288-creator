@@ -51,6 +51,7 @@ contract SupplyChain {
 
     mapping(uint => User) public users;
     mapping(address => uint) public addressToUserId;
+    address[] public userAddresses;
     mapping(uint => Token) public tokens;
     mapping(uint => Transfer) public transfers;
 
@@ -93,6 +94,7 @@ contract SupplyChain {
             status: UserStatus.Approved
         });
         addressToUserId[msg.sender] = _nextUserId;
+        userAddresses.push(msg.sender);
     }
 
     // =========================================================================
@@ -129,6 +131,7 @@ contract SupplyChain {
             status: UserStatus.Pending
         });
         addressToUserId[msg.sender] = _nextUserId;
+        userAddresses.push(msg.sender);
         emit UserRoleRequested(_nextUserId, msg.sender, _name, role);
     }
 
@@ -363,5 +366,18 @@ contract SupplyChain {
             }
         }
         return userTransfers;
+    }
+
+    /**
+     * @notice Obtiene la información de todos los usuarios registrados.
+     * @return User[] Un array con la estructura de todos los usuarios.
+     */
+    function getAllUsers() public view returns (User[] memory) {
+        uint userCount = userAddresses.length;
+        User[] memory allUsers = new User[](userCount);
+        for (uint i = 0; i < userCount; i++) {
+            allUsers[i] = users[addressToUserId[userAddresses[i]]];
+        }
+        return allUsers;
     }
 }
