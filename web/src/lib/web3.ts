@@ -1,5 +1,5 @@
 import { Contract, BrowserProvider } from 'ethers'
-import { CONTRACT_CONFIG } from '../contracts/config'
+import { getContractConfig } from '../contracts/config'
 
 const UserRole = ['Producer', 'Factory', 'Retailer', 'Consumer']
 const UserStatus = ['Pending', 'Approved', 'Rejected']
@@ -17,16 +17,21 @@ export default class Web3Service {
   }
 
   getContract(signerOrProvider?: any) {
-    if (!CONTRACT_CONFIG.abi || CONTRACT_CONFIG.abi.length === 0) {
-      console.warn('ABI not configured in CONTRACT_CONFIG')
+    const config = getContractConfig()
+    if (!config.address || config.address === "") {
+      console.error("Dirección del contrato no configurada. Revisa el archivo .env.local y reinicia el servidor.")
+      return null
+    }
+    if (!config.abi || config.abi.length === 0) {
+      console.warn("ABI no configurado en CONTRACT_CONFIG")
       return null
     }
     try {
-      const c = new Contract(CONTRACT_CONFIG.address, CONTRACT_CONFIG.abi, signerOrProvider || this.provider)
+      const c = new Contract(config.address, config.abi, signerOrProvider || this.provider)
       this.contract = c
       return c
     } catch (e) {
-      console.error('getContract error', e)
+      console.error("getContract error", e)
       return null
     }
   }
@@ -36,9 +41,10 @@ export default class Web3Service {
     try {
       const users = await this.contract.getAllUsers()
       return users.map((user: any) => ({
-        ...user,
-        role: UserRole[user.role],
-        status: UserStatus[user.status],
+        id: user.id,
+        userAddress: user.userAddress,
+        role: UserRole[Number(user.role)],
+        status: UserStatus[Number(user.status)],
       }))
     } catch (e) {
       console.error('getAllUsers error', e)
@@ -74,6 +80,18 @@ export default class Web3Service {
     } catch (e) {
       // It's common for this to fail if the user is not registered, so we can handle it gracefully.
       console.log('getUserInfo: User not found or error.')
+      return null
+    }
+  }
+
+  async requestUserRole(role: string) {
+    if (!this.contract) return null
+    try {
+      const tx = await this.contract.requestUserRole(role)
+      await tx.wait()
+      return tx
+    } catch (e) {
+      console.error('requestUserRole error', e)
       return null
     }
   }
@@ -123,6 +141,17 @@ export default class Web3Service {
     } catch (e) {
       console.error('rejectTransfer error', e)
       return null
+    }
+  }
+
+  async getUserTokens(address: string) {
+    if (!this.contract) return []
+    try {
+      const tokenIds = await this.contract.getUserTokens(address)
+      return tokenIds
+    } catch (e) {
+      console.error('getUserTokens error', e)
+      return []
     }
   }
 

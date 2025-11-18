@@ -64,7 +64,7 @@ El objetivo es alcanzar una cobertura de tests cercana al 100% para garantizar l
 
 ### **Prioridad 2: Implementar Funcionalidades Críticas en Frontend (`web/`)**
 
-#### **Tarea 2.1: Implementar Formulario de Registro de Usuario**
+#### **Tarea 2.1: Implementar Formulario de Registro de Usuario** ✔️
 
 *   **Archivo:** `web/src/app/page.tsx`
 *   **Lógica Detallada:**
@@ -78,7 +78,7 @@ El objetivo es alcanzar una cobertura de tests cercana al 100% para garantizar l
     6.  Mientras la transacción está pendiente, el botón de "Submit" debe estar deshabilitado y mostrar un spinner.
     7.  Usar una librería como `react-hot-toast` para mostrar notificaciones de éxito o error.
 
-#### **Tarea 2.2: Implementar Creación de Tokens**
+#### **Tarea 2.2: Implementar Creación de Tokens** ✔️
 
 *   **Archivo:** `web/src/app/tokens/create/page.tsx`
 *   **Lógica Detallada:**
@@ -90,7 +90,7 @@ El objetivo es alcanzar una cobertura de tests cercana al 100% para garantizar l
     6.  En `web3.ts`, implementar el método `createToken` que llame a la función del contrato y espere la confirmación.
     7.  Implementar estados de carga y notificaciones.
 
-#### **Tarea 2.3: Implementar Gestión de Transferencias Pendientes**
+#### **Tarea 2.3: Implementar Gestión de Transferencias Pendientes** ✔️
 
 *   **Archivo:** `web/src/app/transfers/page.tsx`
 *   **Lógica Detallada:**

@@ -58,10 +58,12 @@ export default function UserTable({ users, onApprove, onReject }: UserTableProps
     );
   }
 
-  const shortAddress = (address: string) => 
-    `${address.substring(0, 6)}...${address.substring(address.length - 4)}`;
-
-  return (
+	const shortAddress = (address: string) => {
+		if (!address) return "N/A"
+		return `${address.substring(0, 6)}...${address.substring(address.length - 4)}`
+	}
+	
+	return (
     <TableContainer component={Paper}>
       <Table sx={{ minWidth: 650 }} aria-label="user table">
         <TableHead>

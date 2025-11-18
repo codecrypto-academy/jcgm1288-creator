@@ -16,25 +16,40 @@ interface Token {
 }
 
 export default function DashboardPage() {
-  const { address } = useWeb3()
+  const { address, web3Service, user } = useWeb3()
   const [tokens, setTokens] = useState<Token[]>([])
   const [loading, setLoading] = useState(true)
 
   useEffect(() => {
     const fetchTokens = async () => {
-      if (address) {
-        // TODO: Reemplazar con la llamada real al contrato
-        setTokens([
-          { id: 1, name: 'Lote de Café Crudo', creator: address, totalSupply: 100, parentId: null },
-          { id: 2, name: 'Café Tostado Premium', creator: address, totalSupply: 50, parentId: 1 },
-          { id: 3, name: 'Paquete Minorista 1kg', creator: address, totalSupply: 25, parentId: 2 },
-        ])
-      }
-      setLoading(false)
-    }
+			if (!web3Service || !user) return
+
+			setLoading(true)
+			try {
+				const tokenIds = await web3Service.getUserTokens()
+				const tokenDetails = await Promise.all(
+					tokenIds.map(async (id: number) => {
+						const token = await web3Service.getToken(id)
+						return {
+							id: id,
+							name: token.name,
+							creator: token.creator,
+							totalSupply: token.totalSupply.toString(),
+							parentId: token.parentId > 0 ? token.parentId.toString() : null,
+						}
+					})
+				)
+				setTokens(tokenDetails)
+			} catch (error) {
+				console.error("Error al obtener los tokens:", error)
+				// Aquí podrías mostrar un toast de error
+			} finally {
+				setLoading(false)
+			}
+		}
 
     fetchTokens()
-  }, [address])
+  }, [web3Service, user])
 
   return (
     <Container sx={{ py: 4 }}>

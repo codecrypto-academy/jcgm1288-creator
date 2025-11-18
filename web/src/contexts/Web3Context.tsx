@@ -1,14 +1,15 @@
 "use client"
-import React, { createContext, useContext, useEffect, useState } from 'react'
+import React, { createContext, useContext, useEffect, useState, useCallback } from 'react'
 import { BrowserProvider, Contract } from 'ethers'
 import Web3Service from '../lib/web3'
-import { User } from '../components/UserTable' // Assuming User type is exported from UserTable
+import { User } from '../components/UserTable'
 
 type Web3State = {
   address?: string
   user?: User | null
   connect: () => Promise<void>
   disconnect: () => void
+  refetchUser?: () => Promise<void>
   provider?: BrowserProvider
   signer?: any
   contract?: Contract | null
@@ -26,38 +27,53 @@ export function Web3Provider({ children }: { children: React.ReactNode }) {
   const [contract, setContract] = useState<Contract | null>(null)
   const [web3Service, setWeb3Service] = useState<Web3Service | undefined>()
 
-  async function fetchUserInfo(addr: string, service: Web3Service) {
-    const userInfo = await service.getUserInfo(addr);
-    setUser(userInfo as User | null);
-  }
+  const fetchUserInfo = useCallback(async (addr: string, service: Web3Service) => {
+    try {
+      const userInfo = await service.getUserInfo(addr);
+      setUser(userInfo as User | null);
+    } catch (error) {
+      console.error("Failed to fetch user info:", error);
+      setUser(null);
+    }
+  }, []);
+
+  const refetchUser = useCallback(async () => {
+    if (address && web3Service) {
+      await fetchUserInfo(address, web3Service);
+    }
+  }, [address, web3Service, fetchUserInfo]);
 
   useEffect(() => {
-    // reconexión automática
     const stored = typeof window !== 'undefined' ? localStorage.getItem('sct_address') : null
-    if (stored) {
-      connect().catch(() => {})
+    if (stored && !address) {
+      connect().catch(console.error)
     }
+  }, [address])
 
-    // listen account changes
+  useEffect(() => {
     if (typeof window !== 'undefined' && (window as any).ethereum) {
-      ;(window as any).ethereum.on('accountsChanged', (accounts: string[]) => {
+      const handleAccountsChanged = (accounts: string[]) => {
         if (!accounts || accounts.length === 0) {
           disconnect()
         } else {
-          const newAddress = accounts[0];
-          setAddress(newAddress);
-          localStorage.setItem('sct_address', newAddress);
-          if (web3Service) {
-            fetchUserInfo(newAddress, web3Service);
-          }
+          connect().catch(console.error)
         }
-      })
-      ;(window as any).ethereum.on('chainChanged', () => {
-        // reload to make sure provider sync
+      }
+      const handleChainChanged = () => {
         window.location.reload()
-      })
+      }
+
+      (window as any).ethereum.on('accountsChanged', handleAccountsChanged)
+      ;(window as any).ethereum.on('chainChanged', handleChainChanged)
+
+      return () => {
+        if((window as any).ethereum.removeListener) {
+          (window as any).ethereum.removeListener('accountsChanged', handleAccountsChanged)
+          ;(window as any).ethereum.removeListener('chainChanged', handleChainChanged)
+        }
+      }
     }
-  }, [web3Service]) // Add web3Service dependency
+  }, [])
 
   async function connect() {
     if (typeof window === 'undefined' || !(window as any).ethereum) {
@@ -69,7 +85,6 @@ export function Web3Provider({ children }: { children: React.ReactNode }) {
     const signerLocal = await bp.getSigner()
     setSigner(signerLocal)
 
-    // Web3Service y Contract
     const service = new Web3Service(bp)
     const contractInstance = service.getContract(signerLocal)
     if (contractInstance) {
@@ -96,7 +111,7 @@ export function Web3Provider({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <Web3Context.Provider value={{ address, user, connect, disconnect, provider, signer, contract, web3Service }}>
+    <Web3Context.Provider value={{ address, user, connect, disconnect, refetchUser, provider, signer, contract, web3Service }}>
       {children}
     </Web3Context.Provider>
   )

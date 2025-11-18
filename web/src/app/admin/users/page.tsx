@@ -3,14 +3,28 @@ import React, { useState, useEffect } from 'react'
 import UserTable, { User } from '../../../components/UserTable'
 import { useWeb3 } from '../../../contexts/Web3Context'
 import { toast } from "sonner"
+import { useRouter } from 'next/navigation'
 
 export default function AdminUsersPage() {
-  const { web3Service } = useWeb3()
+  const { web3Service, user } = useWeb3()
   const [users, setUsers] = useState<User[]>([])
   const [loading, setLoading] = useState(true)
+  const router = useRouter()
+
+  useEffect(() => {
+    // Protección de la ruta
+    if (user && user.role !== 'Admin') {
+      router.push('/') // Redirige si no es Admin
+    }
+  }, [user, router])
+
+	const shortAddress = (address: string) => {
+		if (!address) return ""
+		return `${address.substring(0, 6)}...`
+	}
 
   async function fetchUsers() {
-    if (!web3Service) return
+    if (!web3Service || (user && user.role !== 'Admin')) return
     setLoading(true)
     const fetchedUsers = await web3Service.getAllUsers()
     // Mapeo adicional por si el contrato devuelve los enums como números
@@ -25,7 +39,7 @@ export default function AdminUsersPage() {
 
   useEffect(() => {
     fetchUsers()
-  }, [web3Service])
+  }, [web3Service, user])
 
   // Función para aprobar un usuario
   async function approveUser(userAddress: string) {
@@ -33,10 +47,10 @@ export default function AdminUsersPage() {
     toast.promise(
       web3Service.changeStatusUser(userAddress, 1),
       {
-        loading: `Aprobando usuario ${userAddress.substring(0, 6)}...`,
+        loading: `Aprobando usuario ${shortAddress(userAddress)}...`,
         success: () => {
           fetchUsers() // Re-fetch users to update the list
-          return `Usuario ${userAddress.substring(0, 6)} aprobado con éxito.`
+          return `Usuario ${shortAddress(userAddress)} aprobado con éxito.`
         },
         error: 'Error al aprobar el usuario.',
       }
@@ -49,14 +63,23 @@ export default function AdminUsersPage() {
     toast.promise(
       web3Service.changeStatusUser(userAddress, 2),
       {
-        loading: `Rechazando usuario ${userAddress.substring(0, 6)}...`,
+        loading: `Rechazando usuario ${shortAddress(userAddress)}...`,
         success: () => {
           fetchUsers() // Re-fetch users to update the list
-          return `Usuario ${userAddress.substring(0, 6)} rechazado.`
+          return `Usuario ${shortAddress(userAddress)} rechazado.`
         },
         error: 'Error al rechazar el usuario.',
       }
     );
+  }
+
+  // Renderizado condicional mientras se verifica el rol
+  if (!user || user.role !== 'Admin') {
+    return (
+      <div className="container mx-auto py-8">
+        <p>Verificando permisos...</p>
+      </div>
+    )
   }
 
   return (

@@ -1,14 +1,31 @@
 "use client"
+import { useState } from "react"
 import Link from "next/link"
-import { Button, Card, CardContent, Typography, Container, Box, Grid } from "@mui/material"
+import {
+	Button,
+	Card,
+	CardContent,
+	Typography,
+	Container,
+	Box,
+	Grid,
+	FormControl,
+	InputLabel,
+	Select,
+	MenuItem,
+	CircularProgress,
+	Alert,
+} from "@mui/material"
 import GroupIcon from "@mui/icons-material/Group"
 import FactoryIcon from "@mui/icons-material/Factory"
 import StorefrontIcon from "@mui/icons-material/Storefront"
 import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline"
 import WidgetsIcon from "@mui/icons-material/Widgets"
 import FeatureCard from "@/components/FeatureCard"
+import { useWeb3 } from "@/contexts/Web3Context"
+import toast from "react-hot-toast"
 
-const roles = [
+const rolesInfo = [
 	{
 		icon: <GroupIcon sx={{ fontSize: 48, color: "primary.main" }} />,
 		title: "Productor",
@@ -35,7 +52,110 @@ const roles = [
 	},
 ]
 
+const userRoles = ["Producer", "Factory", "Retailer", "Consumer"]
+
+// --- Componente de Registro ---
+function RegisterForm() {
+	const { web3Service, refetchUser } = useWeb3()
+	const [selectedRole, setSelectedRole] = useState("")
+	const [isLoading, setIsLoading] = useState(false)
+
+	const handleRegister = async () => {
+		if (!selectedRole || !web3Service) {
+			toast.error(!selectedRole ? "Por favor, selecciona un rol." : "El servicio Web3 no está disponible.")
+			return
+		}
+
+		setIsLoading(true)
+		try {
+			const tx = await web3Service.requestUserRole(selectedRole)
+			if (tx) {
+				toast.success("¡Solicitud enviada! Esperando aprobación.")
+				if (refetchUser) await refetchUser()
+			} else {
+				throw new Error("La transacción no se completó.")
+			}
+		} catch (error) {
+			console.error("Error al registrar usuario:", error)
+			toast.error("Ocurrió un error durante el registro.")
+		} finally {
+			setIsLoading(false)
+		}
+	}
+
+	return (
+		<Container maxWidth="sm" sx={{ py: 8 }}>
+			<Card>
+				<CardContent sx={{ p: 4, textAlign: 'center' }}>
+					<Typography variant="h5" component="h2" gutterBottom>
+						Finaliza tu Registro
+					</Typography>
+					<Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
+						Para interactuar con la DApp, selecciona tu rol en la cadena de suministro.
+					</Typography>
+					<FormControl fullWidth>
+						<InputLabel id="role-select-label">Selecciona un Rol</InputLabel>
+						<Select
+							labelId="role-select-label"
+							value={selectedRole}
+							label="Selecciona un Rol"
+							onChange={(e) => setSelectedRole(e.target.value)}
+						>
+							{userRoles.map((role) => (
+								<MenuItem key={role} value={role}>
+									{role}
+								</MenuItem>
+							))}
+						</Select>
+					</FormControl>
+					<Box sx={{ mt: 3, position: "relative" }}>
+						<Button
+							variant="contained"
+							size="large"
+							fullWidth
+							disabled={isLoading || !selectedRole}
+							onClick={handleRegister}
+						>
+							Solicitar Rol
+						</Button>
+						{isLoading && (
+							<CircularProgress size={24} sx={{ position: 'absolute', top: '50%', left: '50%', mt: '-12px', ml: '-12px' }} />
+						)}
+					</Box>
+				</CardContent>
+			</Card>
+		</Container>
+	)
+}
+
+// --- Componente de Estado Pendiente ---
+function PendingApproval() {
+    return (
+        <Container maxWidth="sm" sx={{ py: 8, textAlign: 'center' }}>
+            <Alert severity="warning">
+                <Typography variant="h6">Solicitud Pendiente</Typography>
+                <Typography>Tu solicitud de registro ha sido enviada. Un administrador debe aprobarla antes de que puedas acceder al dashboard.</Typography>
+            </Alert>
+        </Container>
+    )
+}
+
+
+// --- Página Principal ---
 export default function HomePage() {
+	const { address, user } = useWeb3()
+
+	// 1. Conectado pero no registrado
+	if (address && !user) {
+		return <RegisterForm />
+	}
+
+    // 2. Conectado pero pendiente de aprobación
+    if (address && user && user.status === 'Pending') {
+        return <PendingApproval />
+    }
+
+	// 3. Estado por defecto (No conectado o ya aprobado)
 	return (
 		<Box>
 			<Box component="main">
@@ -51,11 +171,15 @@ export default function HomePage() {
 									Nuestra DApp te permite registrar, transferir y verificar cada paso de tus productos en la
 									blockchain, garantizando seguridad y confianza inmutables.
 								</Typography>
-								<Link href="/dashboard" passHref>
-									<Button variant="contained" size="medium">
-										Ir al Dashboard
-									</Button>
-								</Link>
+                                {address && user ? (
+                                    <Link href="/dashboard" passHref>
+                                        <Button variant="contained" size="medium">
+                                            Ir al Dashboard
+                                        </Button>
+                                    </Link>
+                                ) : (
+                                    <Typography color="text.secondary">Conecta tu wallet para empezar.</Typography>
+                                )}
 							</Grid>
 							<Grid item xs={12} md={6} sx={{ display: { xs: 'none', md: 'flex' }, justifyContent: "center" }}>
 								<WidgetsIcon sx={{ fontSize: 160, color: "primary.main", opacity: 0.8 }} />
@@ -82,7 +206,7 @@ export default function HomePage() {
 							</Typography>
 						</Box>
 						<Grid container spacing={3} justifyContent="center" sx={{ flexWrap: 'nowrap' }}>
-							{roles.map((role, index) => (
+							{rolesInfo.map((role, index) => (
 								<Grid item xs={12} sm={6} md={3} key={index}>
 									<FeatureCard
 										icon={role.icon}
