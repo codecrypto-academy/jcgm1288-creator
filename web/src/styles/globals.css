@@ -1,3 +1,16 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* Estilos para nprogress */
+@import 'nprogress/nprogress.css';
+
+#nprogress .bar {
+  background: #2563eb !important;
+  height: 3px !important;
+  z-index: 99999 !important; /* Añadido z-index muy alto */
+}
+
+#nprogress .peg {
+  box-shadow: 0 0 10px #2563eb, 0 0 5px #2563eb !important;
+}

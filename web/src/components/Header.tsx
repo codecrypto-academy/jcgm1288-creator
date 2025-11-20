@@ -1,6 +1,6 @@
 "use client"
 import React, { useState } from 'react'
-import Link from 'next/link'
+import CustomLink from './CustomLink' // Importar CustomLink
 import { usePathname } from 'next/navigation'
 import { useWeb3 } from '../contexts/Web3Context'
 import { AppBar, Toolbar, Typography, Button, IconButton, Drawer, List, ListItem, ListItemText, Box, useTheme, useMediaQuery, Chip } from '@mui/material'
@@ -8,25 +8,26 @@ import MenuIcon from '@mui/icons-material/Menu'
 import WidgetsIcon from '@mui/icons-material/Widgets'
 
 export default function Header() {
-  const { address, user, connect, disconnect } = useWeb3()
+  const { address, user, isAdmin, connect, disconnect } = useWeb3()
   const [isMenuOpen, setIsMenuOpen] = useState(false)
   const pathname = usePathname()
   const theme = useTheme()
   const isMobile = useMediaQuery(theme.breakpoints.down('md'))
 
   const navLinks = [
-    { href: "/dashboard", label: "Dashboard" },
-    { href: "/tokens", label: "Tokens" },
-    { href: "/transfers", label: "Transferencias" },
-    { href: "/admin/users", label: "Admin" },
-  ]
+    { href: "/dashboard", label: "Dashboard", admin: false },
+    { href: "/tokens", label: "Tokens", admin: false },
+    { href: "/transfers", label: "Transferencias", admin: false },
+    { href: "/admin/users", label: "Admin", admin: true },
+  ].filter(link => !link.admin || isAdmin)
+
 
   const NavLinks = ({ onClick }: { onClick?: () => void }) => (
     <>
       {address && navLinks.map((link) => (
         <Button
           key={link.href}
-          component={Link}
+          component={CustomLink}
           href={link.href}
           onClick={onClick}
           sx={{
@@ -45,7 +46,7 @@ export default function Header() {
     <AppBar position="sticky" color="default" sx={{ bgcolor: 'background.paper', backdropFilter: 'blur(10px)', boxShadow: 'none', borderBottom: 1, borderColor: 'divider' }}>
       <Toolbar>
         <WidgetsIcon sx={{ mr: 1, color: 'primary.main' }} />
-        <Typography variant="h6" component={Link} href="/" sx={{ flexGrow: 1, textDecoration: 'none', color: 'inherit', fontWeight: 'bold' }}>
+        <Typography variant="h6" component={CustomLink} href="/" sx={{ flexGrow: 1, textDecoration: 'none', color: 'inherit', fontWeight: 'bold' }}>
           SupplyChain
         </Typography>
 
@@ -81,7 +82,15 @@ export default function Header() {
             <NavLinks />
             {address ? (
               <Box sx={{ display: 'inline-flex', alignItems: 'center' }}>
-                {user && user.status === 'Approved' && <Chip label={user.role} size="small" sx={{ mr: 2 }} variant="outlined" />}
+                {user && user.status === 'Approved' && (
+                  <Chip 
+                    label={isAdmin ? 'Admin' : user.role} 
+                    size="small" 
+                    sx={{ mr: 2 }} 
+                    variant="outlined" 
+                    color={isAdmin ? 'error' : 'primary'}
+                  />
+                )}
                 <Typography variant="body2" sx={{ mr: 2 }}>
                   {address.substring(0, 6)}...{address.substring(address.length - 4)}
                 </Typography>

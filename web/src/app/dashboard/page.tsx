@@ -22,58 +22,68 @@ export default function DashboardPage() {
 
   useEffect(() => {
     const fetchTokens = async () => {
-			if (!web3Service || !user) return
+			if (!web3Service || !user || !address || user.role === 'Admin') {
+        setLoading(false)
+        return
+      }
 
 			setLoading(true)
 			try {
-				const tokenIds = await web3Service.getUserTokens()
-				const tokenDetails = await Promise.all(
-					tokenIds.map(async (id: number) => {
-						const token = await web3Service.getToken(id)
-						return {
-							id: id,
-							name: token.name,
-							creator: token.creator,
-							totalSupply: token.totalSupply.toString(),
-							parentId: token.parentId > 0 ? token.parentId.toString() : null,
-						}
-					})
-				)
+				const tokenIds = await web3Service.getUserTokens(address)
+        if (!tokenIds) {
+          setTokens([])
+          setLoading(false)
+          return
+        }
+				const tokenDetailsPromises = tokenIds.map(async (id: number) => {
+          const token = await web3Service.getToken(id)
+          if (!token) return null
+          return {
+            id: id,
+            name: token.name,
+            creator: token.creator,
+            totalSupply: token.totalSupply,
+            parentId: token.parentId > 0 ? token.parentId.toString() : null,
+          }
+        })
+        const tokenDetails = (await Promise.all(tokenDetailsPromises)).filter(Boolean) as Token[]
 				setTokens(tokenDetails)
 			} catch (error) {
 				console.error("Error al obtener los tokens:", error)
-				// Aquí podrías mostrar un toast de error
 			} finally {
 				setLoading(false)
 			}
 		}
 
     fetchTokens()
-  }, [web3Service, user])
+  }, [web3Service, user, address])
 
-  return (
-    <Container sx={{ py: 4 }}>
-      {/* Encabezado de la página */}
+  const renderTokenGrid = (canCreate: boolean) => (
+    <>
       <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 4, flexWrap: 'wrap' }}>
         <Box>
           <Typography variant="h4" component="h1" sx={{ fontWeight: 'bold' }}>
-            Dashboard de Tokens
+            Mis Tokens
           </Typography>
           <Typography color="text.secondary">
-            Gestiona, crea y visualiza todos los tokens de tu cadena de suministro.
+            {canCreate 
+              ? 'Gestiona, crea y visualiza todos los tokens de tu cadena de suministro.'
+              : 'Estos son los productos que has adquirido en la cadena de suministro.'
+            }
           </Typography>
         </Box>
-        <Button
-          component={Link}
-          href="/tokens/create"
-          variant="contained"
-          startIcon={<AddCircleOutlineIcon />}
-        >
-          Crear Nuevo Token
-        </Button>
+        {canCreate && (
+          <Button
+            component={Link}
+            href="/tokens/create"
+            variant="contained"
+            startIcon={<AddCircleOutlineIcon />}
+          >
+            Crear Nuevo Token
+          </Button>
+        )}
       </Box>
 
-      {/* Rejilla de Tokens */}
       {loading ? (
         <Box sx={{ display: 'flex', justifyContent: 'center', my: 8 }}>
           <CircularProgress />
@@ -92,17 +102,68 @@ export default function DashboardPage() {
           <Typography color="text.secondary" sx={{ mt: 1 }}>
             Parece que aún no has creado ni recibido ningún token.
           </Typography>
-          <Button
-            component={Link}
-            href="/tokens/create"
-            variant="contained"
-            sx={{ mt: 2 }}
-            startIcon={<AddCircleOutlineIcon />}
-          >
-            Crea tu Primer Token
-          </Button>
+          {canCreate && (
+            <Button
+              component={Link}
+              href="/tokens/create"
+              variant="contained"
+              sx={{ mt: 2 }}
+              startIcon={<AddCircleOutlineIcon />}
+            >
+              Crea tu Primer Token
+            </Button>
+          )}
         </Box>
       )}
+    </>
+  );
+
+  const renderDashboardContent = () => {
+    const { isAdmin, user } = useWeb3()
+    if (!user) {
+      return (
+        <Box sx={{ display: 'flex', justifyContent: 'center', my: 8 }}>
+          <CircularProgress />
+          <Typography sx={{ ml: 2 }}>Cargando datos de usuario...</Typography>
+        </Box>
+      )
+    }
+    
+    if (isAdmin) {
+      return (
+        <Box sx={{ textAlign: 'center', py: 8 }}>
+          <Typography variant="h4" component="h1" sx={{ fontWeight: 'bold' }}>
+            Panel de Administración
+          </Typography>
+          <Typography color="text.secondary" sx={{ mt: 1, mb: 3 }}>
+            Gestiona las solicitudes de registro de nuevos usuarios en el sistema.
+          </Typography>
+          <Button component={Link} href="/admin/users" variant="contained" size="large">
+            Gestionar Usuarios
+          </Button>
+        </Box>
+      )
+    }
+
+    switch (user.role) {
+      case 'Producer':
+      case 'Factory':
+      case 'Retailer':
+        return renderTokenGrid(true);
+      case 'Consumer':
+        return renderTokenGrid(false);
+      default:
+        return (
+          <Typography sx={{ textAlign: 'center', py: 8 }}>
+            Tu rol no ha sido definido o está pendiente. Contacta al administrador.
+          </Typography>
+        )
+    }
+  }
+
+  return (
+    <Container sx={{ py: 4 }}>
+      {renderDashboardContent()}
     </Container>
   )
 }

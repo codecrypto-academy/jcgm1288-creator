@@ -7,6 +7,7 @@ import { User } from '../components/UserTable'
 type Web3State = {
   address?: string
   user?: User | null
+  isAdmin: boolean
   connect: () => Promise<void>
   disconnect: () => void
   refetchUser?: () => Promise<void>
@@ -22,6 +23,7 @@ const Web3Context = createContext<Web3State | undefined>(undefined)
 export function Web3Provider({ children }: { children: React.ReactNode }) {
   const [address, setAddress] = useState<string | undefined>()
   const [user, setUser] = useState<User | null>(null)
+  const [isAdmin, setIsAdmin] = useState(false)
   const [provider, setProvider] = useState<BrowserProvider | undefined>()
   const [signer, setSigner] = useState<any>()
   const [contract, setContract] = useState<Contract | null>(null)
@@ -31,9 +33,17 @@ export function Web3Provider({ children }: { children: React.ReactNode }) {
     try {
       const userInfo = await service.getUserInfo(addr);
       setUser(userInfo as User | null);
+
+      const adminAddr = await service.getAdminAddress();
+      if (adminAddr && adminAddr.toLowerCase() === addr.toLowerCase()) {
+        setIsAdmin(true);
+      } else {
+        setIsAdmin(false);
+      }
     } catch (error) {
       console.error("Failed to fetch user info:", error);
       setUser(null);
+      setIsAdmin(false);
     }
   }, []);
 
@@ -92,6 +102,17 @@ export function Web3Provider({ children }: { children: React.ReactNode }) {
     }
     setWeb3Service(service)
 
+    // --- INICIO 11111111111: Prueba temporal para mostrar todos los usuarios ---
+    try {
+      console.log("--- Prueba Temporal: Todos los Usuarios Registrados ---");
+      const allUsers = await service.getAllUsers();
+      console.table(allUsers);
+      console.log("-----------------------------------------------------");
+    } catch (error) {
+      console.error("Error al obtener todos los usuarios para la prueba:", error);
+    }
+    // --- FIN: Prueba temporal ---
+
     const addr = await signerLocal.getAddress().catch(() => undefined)
     if (addr) {
       setAddress(addr)
@@ -103,6 +124,7 @@ export function Web3Provider({ children }: { children: React.ReactNode }) {
   function disconnect() {
     setAddress(undefined)
     setUser(null)
+    setIsAdmin(false)
     setProvider(undefined)
     setSigner(undefined)
     setContract(null)
@@ -111,7 +133,7 @@ export function Web3Provider({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <Web3Context.Provider value={{ address, user, connect, disconnect, refetchUser, provider, signer, contract, web3Service }}>
+    <Web3Context.Provider value={{ address, user, isAdmin, connect, disconnect, refetchUser, provider, signer, contract, web3Service }}>
       {children}
     </Web3Context.Provider>
   )

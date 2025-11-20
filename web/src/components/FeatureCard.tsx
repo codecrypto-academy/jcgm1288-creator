@@ -24,9 +24,10 @@ interface FeatureCardProps {
 	title?: string // Para ambos
 	description?: string // Para los roles de la página de inicio
 	layout?: "grid" | "list" // Prop para controlar el layout
+	onTransferClick?: (token: Token) => void; // Añadir prop para el clic
 }
 
-export default function FeatureCard({ token, icon, title, description, layout = "grid" }: FeatureCardProps) {
+export default function FeatureCard({ token, icon, title, description, layout = "grid", onTransferClick }: FeatureCardProps) {
 	const shortAddress = (address: string) =>
 		address ? `${address.substring(0, 6)}...${address.substring(address.length - 4)}` : "N/A"
 
@@ -70,11 +71,10 @@ export default function FeatureCard({ token, icon, title, description, layout = 
 							Ver Detalles
 						</Button>
 						<Button
-							component={Link}
-							href={`/tokens/${token.id}/transfer`}
 							variant="contained"
 							size="small"
 							endIcon={<ArrowForwardIcon />}
+							onClick={() => onTransferClick && onTransferClick(token)}
 						>
 							Transferir
 						</Button>
@@ -124,18 +124,9 @@ export default function FeatureCard({ token, icon, title, description, layout = 
 						</Box>
 					)}
 				</CardContent>
-				<CardActions sx={{ justifyContent: "space-between", p: 2 }}>
-					<Button component={Link} href={`/tokens/${token.id}`} variant="outlined" size="small">
+				<CardActions sx={{ justifyContent: "flex-end", p: 2 }}>
+					<Button component={Link} href={`/tokens/${token.id}`} variant="contained" size="small">
 						Ver Detalles
-					</Button>
-					<Button
-						component={Link}
-						href={`/tokens/${token.id}/transfer`}
-						variant="contained"
-						size="small"
-						endIcon={<ArrowForwardIcon />}
-					>
-						Transferir
 					</Button>
 				</CardActions>
 			</Card>

@@ -84,6 +84,17 @@ export default class Web3Service {
     }
   }
 
+  async getAdminAddress() {
+    if (!this.contract) return null;
+    try {
+      // Llamamos a la variable pública 'admin' como si fuera una función
+      return await this.contract.admin();
+    } catch (e) {
+      console.error('getAdminAddress error', e);
+      return null;
+    }
+  }
+
   async requestUserRole(role: string) {
     if (!this.contract) return null
     try {
@@ -96,19 +107,20 @@ export default class Web3Service {
     }
   }
 
-  async getUserTransfers() {
+  async getUserTransfers(address: string) {
     if (!this.contract) return []
     try {
-      const transferIds = await this.contract.getUserTransfers()
+      const transferIds = await this.contract.getUserTransfers(address)
       const transfers = await Promise.all(
         transferIds.map(async (id: any) => {
+          if (!this.contract) return null; // Comprobación de nulidad
           const transfer = await this.contract.getTransfer(id)
-          const token = await this.contract.getToken(transfer.tokenId)
+          const token = await this.getToken(Number(transfer.tokenId))
           return {
             ...transfer,
             id: Number(id),
             tokenId: Number(transfer.tokenId),
-            tokenName: token.name,
+            tokenName: token?.name,
             amount: Number(transfer.amount),
           }
         })
@@ -117,6 +129,37 @@ export default class Web3Service {
     } catch (e) {
       console.error('getUserTransfers error', e)
       return []
+    }
+  }
+
+  async getToken(tokenId: number) {
+    if (!this.contract) return null
+    try {
+      // Devuelve: id, name, totalSupply, features, parentId, creator, dateCreated
+      const tokenData = await this.contract.getToken(tokenId)
+      return {
+        id: Number(tokenData[0]),
+        name: tokenData[1],
+        totalSupply: this.toString(tokenData[2]),
+        features: tokenData[3],
+        parentId: Number(tokenData[4]),
+        creator: tokenData[5],
+        dateCreated: Number(tokenData[6]),
+      }
+    } catch (e) {
+      console.error(`getToken (${tokenId}) error`, e)
+      return null
+    }
+  }
+
+  async getTokenBalance(tokenId: number, address: string) {
+    if (!this.contract) return '0';
+    try {
+      const balance = await this.contract.getTokenBalance(tokenId, address);
+      return this.toString(balance);
+    } catch (e) {
+      console.error(`getTokenBalance (${tokenId}, ${address}) error`, e);
+      return '0';
     }
   }
 

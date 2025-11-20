@@ -6,17 +6,17 @@ import { toast } from "sonner"
 import { useRouter } from 'next/navigation'
 
 export default function AdminUsersPage() {
-  const { web3Service, user } = useWeb3()
+  const { web3Service, user, isAdmin } = useWeb3()
   const [users, setUsers] = useState<User[]>([])
   const [loading, setLoading] = useState(true)
   const router = useRouter()
 
   useEffect(() => {
     // Protección de la ruta
-    if (user && user.role !== 'Admin') {
+    if (user && !isAdmin) {
       router.push('/') // Redirige si no es Admin
     }
-  }, [user, router])
+  }, [user, isAdmin, router])
 
 	const shortAddress = (address: string) => {
 		if (!address) return ""
@@ -24,7 +24,7 @@ export default function AdminUsersPage() {
 	}
 
   async function fetchUsers() {
-    if (!web3Service || (user && user.role !== 'Admin')) return
+    if (!web3Service || !isAdmin) return
     setLoading(true)
     const fetchedUsers = await web3Service.getAllUsers()
     // Mapeo adicional por si el contrato devuelve los enums como números
@@ -74,7 +74,7 @@ export default function AdminUsersPage() {
   }
 
   // Renderizado condicional mientras se verifica el rol
-  if (!user || user.role !== 'Admin') {
+  if (!isAdmin) {
     return (
       <div className="container mx-auto py-8">
         <p>Verificando permisos...</p>
