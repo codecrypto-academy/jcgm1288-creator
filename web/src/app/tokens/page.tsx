@@ -26,7 +26,7 @@ export default function TokensPage() {
 	const [balanceToTransfer, setBalanceToTransfer] = useState<string>("0")
 
 	const fetchTokens = useCallback(async () => {
-		if (!web3Service || !address) retur;
+		if (!web3Service || !address) return;
 
 		setIsLoading(true);
 		try {

@@ -4,5 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "cd web && npm run dev"
+  },
+  "dependencies": {
+    "next": "^16.0.3",
+    "nextjs-toploader": "^3.9.17"
   }
 }
