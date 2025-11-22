@@ -47,6 +47,8 @@ export default function TokenDetailPage() {
       }
       setToken(tokenDetails)
 
+      console.log("EN DETALLES --- tokenId: ", tokenId, ", address: ", address);
+
       const userBalance = await web3Service.getTokenBalance(tokenId, address)
       setBalance(userBalance || '0')
 

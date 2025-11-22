@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react'
 import TransferList, { Transfer } from '../../components/TransferList'
 import { useWeb3 } from '../../contexts/Web3Context'
 import { toast } from 'sonner'
+import { Container, Box, Typography } from '@mui/material'
 
 const TransferStatus = ['Pending', 'Accepted', 'Rejected']
 
@@ -12,8 +13,8 @@ export default function TransfersPage() {
 
   useEffect(() => {
     async function fetchTransfers() {
-      if (web3Service) {
-        const userTransfers = await web3Service.getUserTransfers()
+      if (web3Service && address) {
+        const userTransfers = await web3Service.getUserTransfers(address)
         const formattedTransfers = userTransfers.map((t: any) => ({
           id: t.id,
           from: t.from,
@@ -27,7 +28,7 @@ export default function TransfersPage() {
     }
 
     fetchTransfers()
-  }, [web3Service])
+  }, [web3Service, address])
 
   const currentUserAddress = address || ''
 
@@ -61,14 +62,15 @@ export default function TransfersPage() {
   
 
   return (
-    <div className="container mx-auto py-8">
-      {/* Encabezado de la página */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight">Historial de Transferencias</h1>
-        <p className="text-muted-foreground mt-1">
+    <Container sx={{ py: 4 }}>
+      <Box sx={{ mb: 4 }}>
+        <Typography variant="h4" component="h1" sx={{ fontWeight: 'bold' }}>
+          Historial de Transferencias
+        </Typography>
+        <Typography color="text.secondary" sx={{ mt: 1 }}>
           Aquí puedes ver todas las transferencias de tokens y gestionar las que están pendientes de tu aprobación.
-        </p>
-      </div>
+        </Typography>
+      </Box>
 
       <TransferList 
         transfers={transfers}
@@ -76,6 +78,6 @@ export default function TransfersPage() {
         onReject={handleReject}
         currentAddress={currentUserAddress}
       />
-    </div>
+    </Container>
   )
 }

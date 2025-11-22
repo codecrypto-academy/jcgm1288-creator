@@ -84,7 +84,7 @@ export default function Header() {
               <Box sx={{ display: 'inline-flex', alignItems: 'center' }}>
                 {user && user.status === 'Approved' && (
                   <Chip 
-                    label={isAdmin ? 'Admin' : user.role} 
+                    label={isAdmin ? 'Admin' : user.roleName} 
                     size="small" 
                     sx={{ mr: 2 }} 
                     variant="outlined" 

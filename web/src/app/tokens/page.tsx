@@ -13,49 +13,55 @@ interface Token {
 	creator?: string
 	totalSupply?: number | string
 	parentId?: string | number | null
+	balance: string // Añadimos el balance del usuario
 }
 
 export default function TokensPage() {
 	const { web3Service, address } = useWeb3()
 	const [tokens, setTokens] = useState<Token[]>([])
 	const [isLoading, setIsLoading] = useState(true)
-	const [isCreateModalOpen, setIsCreateModalOpen] = useState(false)
+	const [isCreateTokenModalOpen, setIsCreateTokenModalOpen] = useState(false)
 	const [isTransferModalOpen, setIsTransferModalOpen] = useState(false)
 	const [tokenToTransfer, setTokenToTransfer] = useState<Token | null>(null)
 	const [balanceToTransfer, setBalanceToTransfer] = useState<string>("0")
 
 	const fetchTokens = useCallback(async () => {
-		if (!web3Service || !address) return
+		if (!web3Service || !address) retur;
 
-		setIsLoading(true)
+		setIsLoading(true);
 		try {
-			const tokenIds = await web3Service.getUserTokens(address)
+			const tokenIds = await web3Service.getUserTokens(address);			
+
 			const tokenDetails = await Promise.all(
-				tokenIds.map(async (id: number) => {
-					const token = await web3Service.getToken(id)
+				tokenIds.map(async (id: any) => {
+					const tokenId = Number(id) // Convertimos BigInt a number
+					const token = await web3Service.getToken(tokenId)
+					console.log("EN PAG MIS TOKENS --- tokenId: ", tokenId, ", address: ", address);
+					const balance = await web3Service.getTokenBalance(tokenId, address) // Obtenemos el balance					
 					return {
-						id: id,
+						id: tokenId,
 						name: token.name,
 						creator: token.creator,
 						totalSupply: token.totalSupply.toString(),
 						parentId: token.parentId > 0 ? token.parentId.toString() : null,
+						balance: balance.toString(), // Guardamos el balance
 					}
 				})
-			)
-			setTokens(tokenDetails)
+			);
+			setTokens(tokenDetails);
 		} catch (error) {
-			console.error("Error al obtener los tokens:", error)
+			console.error("Error al obtener los tokens:", error);
 		} finally {
-			setIsLoading(false)
+			setIsLoading(false);
 		}
-	}, [web3Service, address])
+	}, [web3Service, address]);
 
 	useEffect(() => {
 		fetchTokens()
 	}, [fetchTokens])
 
-	const handleOpenCreateModal = () => setIsCreateModalOpen(true)
-	const handleCloseCreateModal = () => setIsCreateModalOpen(false)
+	const handleOpenCreateTokenModal = () => setIsCreateTokenModalOpen(true)
+	const handleCloseCreateTokenModal = () => setIsCreateTokenModalOpen(false)
 
 	const handleOpenTransferModal = async (token: Token) => {
 		if (!web3Service || !address) return
@@ -83,7 +89,7 @@ export default function TokensPage() {
 				<Typography variant="h4" component="h1" sx={{ fontWeight: "bold" }}>
 					Mis Tokens
 				</Typography>
-				<Button variant="contained" startIcon={<AddCircleOutlineIcon />} onClick={handleOpenCreateModal}>
+				<Button variant="contained" startIcon={<AddCircleOutlineIcon />} onClick={handleOpenCreateTokenModal}>
 					Crear Token
 				</Button>
 			</Box>
@@ -104,7 +110,7 @@ export default function TokensPage() {
 				</Box>
 			)}
 
-			<CreateTokenModal open={isCreateModalOpen} onClose={handleCloseCreateModal} onTokenCreated={handleTokenCreated} />
+			<CreateTokenModal open={isCreateTokenModalOpen} onClose={handleCloseCreateTokenModal} onTokenCreated={handleTokenCreated} userTokens={tokens} />
 			{tokenToTransfer && (
 				<TransferTokenModal
 					open={isTransferModalOpen}

@@ -4,6 +4,7 @@ import UserTable, { User } from '../../../components/UserTable'
 import { useWeb3 } from '../../../contexts/Web3Context'
 import { toast } from "sonner"
 import { useRouter } from 'next/navigation'
+import { Box, Container, Typography, CircularProgress, Alert } from '@mui/material'
 
 export default function AdminUsersPage() {
   const { web3Service, user, isAdmin } = useWeb3()
@@ -76,24 +77,36 @@ export default function AdminUsersPage() {
   // Renderizado condicional mientras se verifica el rol
   if (!isAdmin) {
     return (
-      <div className="container mx-auto py-8">
+      <Container sx={{ py: 4 }}>
         <p>Verificando permisos...</p>
-      </div>
+      </Container>
     )
   }
 
   return (
-    <div className="container mx-auto py-8">
+    <Container sx={{ py: 4 }}>
       {/* Encabezado de la página */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold tracking-tight">Gestión de Usuarios</h1>
-        <p className="text-muted-foreground mt-1">
+      <Box sx={{ mb: 4 }}>
+        <Typography variant="h4" component="h1" sx={{ fontWeight: 'bold' }}>
+          Gestión de Usuarios
+        </Typography>
+        <Typography color="text.secondary" sx={{ mt: 1 }}>
           Aquí puedes aprobar o rechazar las solicitudes de registro de nuevos usuarios en el sistema.
-        </p>
-      </div>
+        </Typography>
+      </Box>
 
       {/* Tabla de Usuarios */}
-      {loading ? <p>Cargando usuarios...</p> : <UserTable users={users} onApprove={approveUser} onReject={rejectUser} />}
-    </div>
+      {loading ? (
+        <Box sx={{ display: 'flex', justifyContent: 'center', my: 5 }}>
+          <CircularProgress />
+        </Box>
+      ) : users.length === 0 ? (
+        <Alert severity="info" sx={{ mt: 3 }}>
+          No hay usuarios pendientes de aprobación ni registrados en el sistema.
+        </Alert>
+      ) : (
+        <UserTable users={users} onApprove={approveUser} onReject={rejectUser} />
+      )}
+    </Container>
   )
 }

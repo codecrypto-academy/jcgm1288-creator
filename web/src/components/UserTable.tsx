@@ -64,7 +64,7 @@ export default function UserTable({ users, onApprove, onReject }: UserTableProps
 	}
 	
 	return (
-    <TableContainer component={Paper}>
+    <TableContainer component={Paper} sx={{ maxWidth: 960, margin: 'auto' }}>
       <Table sx={{ minWidth: 650 }} aria-label="user table">
         <TableHead>
           <TableRow>

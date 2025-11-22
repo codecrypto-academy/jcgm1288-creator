@@ -1,7 +1,7 @@
-"use client"
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useWeb3 } from '@/contexts/Web3Context';
-import { Modal, Box, Typography, TextField, Button, CircularProgress } from '@mui/material';
+import { Modal, Box, Typography, TextField, Button, CircularProgress, MenuItem } from '@mui/material';
+import { UserRole } from '@/contracts/enums';
 
 const style = {
   position: 'absolute' as 'absolute',
@@ -15,19 +15,28 @@ const style = {
   p: 4,
 };
 
+interface Token {
+	id: string | number
+	name?: string
+}
+
 interface CreateTokenModalProps {
   open: boolean;
   onClose: () => void;
   onTokenCreated: () => void;
+  userTokens: Token[];
 }
 
-export default function CreateTokenModal({ open, onClose, onTokenCreated }: CreateTokenModalProps) {
-  const { contract, address } = useWeb3();
+export default function CreateTokenModal({ open, onClose, onTokenCreated, userTokens }: CreateTokenModalProps) {
+  const { web3Service, address, userRole } = useWeb3();
   const [name, setName] = useState('');
   const [supply, setSupply] = useState('0');
   const [features, setFeatures] = useState('{}');
+  const [parentId, setParentId] = useState('0');
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+
+  const showParentSelector = userRole === UserRole.Factory || userRole === UserRole.Retailer;
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -35,7 +44,7 @@ export default function CreateTokenModal({ open, onClose, onTokenCreated }: Crea
       setError('Conéctate con MetaMask');
       return;
     }
-    if (!contract) {
+    if (!web3Service) {
       setError('El contrato no está inicializado.');
       return;
     }
@@ -44,10 +53,10 @@ export default function CreateTokenModal({ open, onClose, onTokenCreated }: Crea
     setError(null);
 
     try {
-      const tx = await contract.createToken(name, BigInt(supply), features, 0);
+      const tx = await web3Service.createToken(name, BigInt(supply), features, BigInt(parentId));
       await tx.wait();
       onTokenCreated();
-      onClose(); // Cierra el modal al tener éxito
+      onClose();
     } catch (err) {
       console.error(err);
       setError('Error creando token');
@@ -55,6 +64,16 @@ export default function CreateTokenModal({ open, onClose, onTokenCreated }: Crea
       setIsLoading(false);
     }
   };
+
+  useEffect(() => {
+    if (!open) {
+      setName('');
+      setSupply('0');
+      setFeatures('{}');
+      setParentId('0');
+      setError(null);
+    }
+  }, [open]);
 
   return (
     <Modal open={open} onClose={onClose}>
@@ -89,6 +108,25 @@ export default function CreateTokenModal({ open, onClose, onTokenCreated }: Crea
             onChange={(e) => setFeatures(e.target.value)}
             margin="normal"
           />
+          {showParentSelector && (
+            <TextField
+              fullWidth
+              select
+              label="Token Padre (Opcional)"
+              value={parentId}
+              onChange={(e) => setParentId(e.target.value)}
+              margin="normal"
+            >
+              <MenuItem value="0">
+                <em>Ninguno</em>
+              </MenuItem>
+              {userTokens.map((token) => (
+                <MenuItem key={token.id} value={token.id.toString()}>
+                  {token.name} (ID: {token.id.toString()})
+                </MenuItem>
+              ))}
+            </TextField>
+          )}
           {error && <Typography color="error">{error}</Typography>}
           <Box sx={{ mt: 2, position: 'relative' }}>
             <Button type="submit" variant="contained" disabled={isLoading} fullWidth>

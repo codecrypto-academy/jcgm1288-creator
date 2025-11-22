@@ -14,3 +14,7 @@
 #nprogress .peg {
   box-shadow: 0 0 10px #2563eb, 0 0 5px #2563eb !important;
 }
+
+#nprogress .spinner {
+  display: none !important;
+}

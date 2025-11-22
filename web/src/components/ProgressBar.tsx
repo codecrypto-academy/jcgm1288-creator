@@ -1,23 +1,19 @@
 "use client"
 import { useEffect } from 'react';
+import { usePathname, useSearchParams } from 'next/navigation';
 import NProgress from 'nprogress';
 
 export default function ProgressBar() {
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
   useEffect(() => {
-    // Lógica de prueba: Inicia la barra de progreso al cargar el componente
-    // y la detiene después de 2 segundos.
-    NProgress.start();
+    NProgress.configure({ showSpinner: false });
+  }, []);
 
-    const timer = setTimeout(() => {
-      NProgress.done();
-    }, 2000);
-
-    // Limpieza al desmontar el componente
-    return () => {
-      clearTimeout(timer);
-      NProgress.done();
-    };
-  }, []); // El array vacío asegura que esto solo se ejecute una vez al montar.
+  useEffect(() => {
+    NProgress.done();
+  }, [pathname, searchParams]);
 
   return null;
 }

@@ -6,13 +6,13 @@ import React from 'react';
 
 interface CustomLinkProps extends React.AnchorHTMLAttributes<HTMLAnchorElement> {
   href: string;
+  children: React.ReactNode;
 }
 
-const CustomLink: React.FC<CustomLinkProps> = ({ href, children, ...props }) => {
+const CustomLink = React.forwardRef<HTMLAnchorElement, CustomLinkProps>(({ href, children, ...props }, ref) => {
   const pathname = usePathname();
 
   const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    // Si la ruta es la misma, no hacemos nada para evitar recargas innecesarias.
     if (pathname === href) {
       e.preventDefault();
       return;
@@ -21,10 +21,12 @@ const CustomLink: React.FC<CustomLinkProps> = ({ href, children, ...props }) => 
   };
 
   return (
-    <Link href={href} onClick={handleClick} {...props}>
+    <Link href={href} onClick={handleClick} {...props} ref={ref}>
       {children}
     </Link>
   );
-};
+});
+
+CustomLink.displayName = 'CustomLink';
 
 export default CustomLink;

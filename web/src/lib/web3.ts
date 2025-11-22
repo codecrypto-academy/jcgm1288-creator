@@ -1,7 +1,6 @@
 import { Contract, BrowserProvider } from 'ethers'
 import { getContractConfig } from '../contracts/config'
 
-const UserRole = ['Producer', 'Factory', 'Retailer', 'Consumer']
 const UserStatus = ['Pending', 'Approved', 'Rejected']
 
 export default class Web3Service {
@@ -38,6 +37,7 @@ export default class Web3Service {
 
   async getAllUsers() {
     if (!this.contract) return []
+    const UserRole = ['Producer', 'Factory', 'Retailer', 'Consumer']; // <-- Array reintroducido localmente
     try {
       const users = await this.contract.getAllUsers()
       return users.map((user: any) => ({
@@ -66,13 +66,17 @@ export default class Web3Service {
 
   async getUserInfo(address: string) {
     if (!this.contract) return null
+    const UserRole = ['Producer', 'Factory', 'Retailer', 'Consumer']; // <-- Array reintroducido
     try {
       const user = await this.contract.getUserInfo(address)
       // Check if the user ID is valid (usually > 0)
       if (user && BigInt(user.id.toString()) > 0) {
+        const roleNumber = Number(user.role);
         return {
-          ...user,
-          role: UserRole[Number(user.role)],
+          id: user.id,
+          userAddress: user.userAddress,
+          role: roleNumber,
+          roleName: UserRole[roleNumber], 
           status: UserStatus[Number(user.status)],
         }
       }
@@ -107,25 +111,42 @@ export default class Web3Service {
     }
   }
 
+  async createToken(name: string, totalSupply: bigint, features: string, parentId: bigint) {
+    if (!this.contract) return null
+    try {
+      const tx = await this.contract.createToken(name, totalSupply, features, parentId)
+      await tx.wait()
+      return tx
+    } catch (e) {
+      console.error('createToken error', e)
+      return null
+    }
+  }
+
   async getUserTransfers(address: string) {
     if (!this.contract) return []
     try {
       const transferIds = await this.contract.getUserTransfers(address)
       const transfers = await Promise.all(
         transferIds.map(async (id: any) => {
-          if (!this.contract) return null; // Comprobación de nulidad
-          const transfer = await this.contract.getTransfer(id)
-          const token = await this.getToken(Number(transfer.tokenId))
+          if (!this.contract) return null
+          const transferData = await this.contract.getTransfer(id)
+          if (!transferData || !transferData.from) return null // Safety check
+
+          const token = await this.getToken(Number(transferData.tokenId))
+
           return {
-            ...transfer,
             id: Number(id),
-            tokenId: Number(transfer.tokenId),
+            from: transferData.from,
+            to: transferData.to,
+            tokenId: Number(transferData.tokenId),
             tokenName: token?.name,
-            amount: Number(transfer.amount),
+            amount: this.toString(transferData.amount),
+            status: Number(transferData.status),
           }
-        })
+        }),
       )
-      return transfers
+      return transfers.filter(Boolean) // Keep the filter for safety
     } catch (e) {
       console.error('getUserTransfers error', e)
       return []

@@ -15,6 +15,7 @@ interface Token {
 	creator?: string
 	totalSupply?: number | string
 	parentId?: string | number | null
+	balance?: string // Añadimos balance opcional
 }
 
 // Nuevas props para un uso más genérico
@@ -60,9 +61,9 @@ export default function FeatureCard({ token, icon, title, description, layout = 
 						<Box sx={{ display: "flex", alignItems: "center" }}>
 							<AllInboxIcon fontSize="small" sx={{ mr: 1, color: "text.secondary" }} />
 							<Typography variant="body2" sx={{ fontWeight: "medium", mr: 0.5 }}>
-								Supply Total:
+								Mi Balance:
 							</Typography>
-							<Typography variant="body2">{token.totalSupply?.toString() ?? "0"}</Typography>
+							<Typography variant="body2">{token.balance ?? "0"}</Typography>
 						</Box>
 					</Box>
 
@@ -108,9 +109,9 @@ export default function FeatureCard({ token, icon, title, description, layout = 
 					<Box sx={{ display: "flex", alignItems: "center", mb: 1 }}>
 						<AllInboxIcon fontSize="small" sx={{ mr: 1, color: "text.secondary" }} />
 						<Typography variant="body2" sx={{ fontWeight: "medium", mr: 0.5 }}>
-							Supply Total:
+							Mi Balance:
 						</Typography>
-						<Typography variant="body2">{token.totalSupply?.toString() ?? "0"}</Typography>
+						<Typography variant="body2">{token.balance ?? "0"}</Typography>
 					</Box>
 					{token.parentId && (
 						<Box sx={{ display: "flex", alignItems: "center" }}>

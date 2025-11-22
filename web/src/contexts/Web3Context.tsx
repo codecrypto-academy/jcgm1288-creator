@@ -7,7 +7,9 @@ import { User } from '../components/UserTable'
 type Web3State = {
   address?: string
   user?: User | null
+  userRole?: number
   isAdmin: boolean
+  isInitialized: boolean
   connect: () => Promise<void>
   disconnect: () => void
   refetchUser?: () => Promise<void>
@@ -23,16 +25,23 @@ const Web3Context = createContext<Web3State | undefined>(undefined)
 export function Web3Provider({ children }: { children: React.ReactNode }) {
   const [address, setAddress] = useState<string | undefined>()
   const [user, setUser] = useState<User | null>(null)
+  const [userRole, setUserRole] = useState<number | undefined>()
   const [isAdmin, setIsAdmin] = useState(false)
   const [provider, setProvider] = useState<BrowserProvider | undefined>()
   const [signer, setSigner] = useState<any>()
   const [contract, setContract] = useState<Contract | null>(null)
   const [web3Service, setWeb3Service] = useState<Web3Service | undefined>()
+  const [isInitialized, setIsInitialized] = useState(false)
 
   const fetchUserInfo = useCallback(async (addr: string, service: Web3Service) => {
     try {
       const userInfo = await service.getUserInfo(addr);
       setUser(userInfo as User | null);
+      if (userInfo) {
+        setUserRole(userInfo.role);
+      } else {
+        setUserRole(undefined);
+      }
 
       const adminAddr = await service.getAdminAddress();
       if (adminAddr && adminAddr.toLowerCase() === addr.toLowerCase()) {
@@ -57,6 +66,8 @@ export function Web3Provider({ children }: { children: React.ReactNode }) {
     const stored = typeof window !== 'undefined' ? localStorage.getItem('sct_address') : null
     if (stored && !address) {
       connect().catch(console.error)
+    } else if (!stored) {
+      setIsInitialized(true)
     }
   }, [address])
 
@@ -86,44 +97,52 @@ export function Web3Provider({ children }: { children: React.ReactNode }) {
   }, [])
 
   async function connect() {
-    if (typeof window === 'undefined' || !(window as any).ethereum) {
-      alert('MetaMask no detectado. Instala MetaMask y vuelve a intentarlo.')
-      return
-    }
-    const bp = new BrowserProvider((window as any).ethereum)
-    setProvider(bp)
-    const signerLocal = await bp.getSigner()
-    setSigner(signerLocal)
-
-    const service = new Web3Service(bp)
-    const contractInstance = service.getContract(signerLocal)
-    if (contractInstance) {
-      setContract(contractInstance)
-    }
-    setWeb3Service(service)
-
-    // --- INICIO 11111111111: Prueba temporal para mostrar todos los usuarios ---
     try {
-      console.log("--- Prueba Temporal: Todos los Usuarios Registrados ---");
-      const allUsers = await service.getAllUsers();
-      console.table(allUsers);
-      console.log("-----------------------------------------------------");
-    } catch (error) {
-      console.error("Error al obtener todos los usuarios para la prueba:", error);
-    }
-    // --- FIN: Prueba temporal ---
+      if (typeof window === 'undefined' || !(window as any).ethereum) {
+        alert('MetaMask no detectado. Instala MetaMask y vuelve a intentarlo.')
+        return
+      }
+      const bp = new BrowserProvider((window as any).ethereum)
+      setProvider(bp)
+      const signerLocal = await bp.getSigner()
+      setSigner(signerLocal)
 
-    const addr = await signerLocal.getAddress().catch(() => undefined)
-    if (addr) {
-      setAddress(addr)
-      localStorage.setItem('sct_address', addr)
-      await fetchUserInfo(addr, service)
+      const service = new Web3Service(bp)
+      const contractInstance = service.getContract(signerLocal)
+      if (contractInstance) {
+        setContract(contractInstance)
+      }
+      setWeb3Service(service)
+
+      // --- INICIO 11111111111: Prueba temporal para mostrar todos los usuarios ---
+      try {
+        console.log("--- Prueba Temporal: Todos los Usuarios Registrados ---");
+        const allUsers = await service.getAllUsers();
+        console.table(allUsers);
+        console.log("-----------------------------------------------------");
+      } catch (error) {
+        console.error("Error al obtener todos los usuarios para la prueba:", error);
+      }
+      // --- FIN: Prueba temporal ---
+
+      const addr = await signerLocal.getAddress().catch(() => undefined)
+      if (addr) {
+        setAddress(addr)
+        localStorage.setItem('sct_address', addr)
+        await fetchUserInfo(addr, service)
+      }
+    } catch (error) {
+        console.error("Connection failed:", error);
+        disconnect();
+    } finally {
+      setIsInitialized(true)
     }
   }
 
   function disconnect() {
     setAddress(undefined)
     setUser(null)
+    setUserRole(undefined)
     setIsAdmin(false)
     setProvider(undefined)
     setSigner(undefined)
@@ -133,7 +152,7 @@ export function Web3Provider({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <Web3Context.Provider value={{ address, user, isAdmin, connect, disconnect, refetchUser, provider, signer, contract, web3Service }}>
+    <Web3Context.Provider value={{ address, user, userRole, isAdmin, isInitialized, connect, disconnect, refetchUser, provider, signer, contract, web3Service }}>
       {children}
     </Web3Context.Provider>
   )
