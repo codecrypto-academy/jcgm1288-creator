@@ -23,7 +23,6 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true)
 
   // Estados para el formulario de registro
-  const [name, setName] = useState('');
   const [role, setRole] = useState<UserRole>(UserRole.Producer);
   const [registerLoading, setRegisterLoading] = useState(false);
   const [registerError, setRegisterError] = useState('');
@@ -34,16 +33,25 @@ export default function DashboardPage() {
       setRegisterError('El servicio Web3 no está disponible. Por favor, conecta tu wallet.');
       return;
     }
-    if (!name.trim()) {
-      setRegisterError('El nombre es obligatorio.');
-      return;
-    }
 
     setRegisterLoading(true);
     setRegisterError('');
 
     try {
-      const tx = await web3Service.requestUserRole(name, role);
+      // Ensure we have the correct string representation for the role
+      let roleName = '';
+      switch (role) {
+        case UserRole.Producer: roleName = 'Producer'; break;
+        case UserRole.Factory: roleName = 'Factory'; break;
+        case UserRole.Retailer: roleName = 'Retailer'; break;
+        case UserRole.Consumer: roleName = 'Consumer'; break;
+        default:
+          setRegisterError('Rol no válido seleccionado.');
+          setRegisterLoading(false);
+          return;
+      }
+
+      const tx = await web3Service.requestUserRole(roleName);
       await tx.wait();
       if (refetchUser) {
         await refetchUser();
@@ -73,7 +81,7 @@ export default function DashboardPage() {
           return
         }
 				const tokenDetailsPromises = tokenIds.map(async (id: any) => {
-          const tokenId = Number(id); // Convertir BigInt a number
+          const tokenId = id.toString(); // Usar string para IDs
           const token = await web3Service.getToken(tokenId);
           if (!token) return null;
           const balance = await web3Service.getTokenBalance(tokenId, address); // Obtener balance
@@ -182,19 +190,6 @@ export default function DashboardPage() {
             </Typography>
             
             <Box component="form" onSubmit={handleRegister} noValidate>
-              <TextField
-                margin="normal"
-                required
-                fullWidth
-                id="name"
-                label="Tu Nombre o Razón Social"
-                name="name"
-                autoComplete="name"
-                autoFocus
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                disabled={registerLoading}
-              />
               <FormControl fullWidth margin="normal" required disabled={registerLoading}>
                 <InputLabel id="role-select-label">Rol que solicitas</InputLabel>
                 <Select
@@ -204,10 +199,10 @@ export default function DashboardPage() {
                   label="Rol que solicitas"
                   onChange={(e) => setRole(e.target.value as UserRole)}
                 >
-                  <MenuItem value={UserRole.Producer}>Productor</MenuItem>
-                  <MenuItem value={UserRole.Factory}>Fábrica</MenuItem>
-                  <MenuItem value={UserRole.Retailer}>Minorista</MenuItem>
-                  <MenuItem value={UserRole.Consumer}>Consumidor</MenuItem>
+                  <MenuItem value={UserRole.Producer}>Producer</MenuItem>
+                  <MenuItem value={UserRole.Factory}>Factory</MenuItem>
+                  <MenuItem value={UserRole.Retailer}>Retailer</MenuItem>
+                  <MenuItem value={UserRole.Consumer}>Consumer</MenuItem>
                 </Select>
               </FormControl>
               

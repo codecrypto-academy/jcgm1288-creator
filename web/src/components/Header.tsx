@@ -1,6 +1,6 @@
 "use client"
-import React, { useState } from 'react'
-import CustomLink from './CustomLink'
+import React from 'react'
+import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import { useWeb3 } from '../contexts/Web3Context'
 import { AppBar, Toolbar, Typography, Button, IconButton, Drawer, List, Box, Chip } from '@mui/material'
@@ -9,13 +9,14 @@ import WidgetsIcon from '@mui/icons-material/Widgets'
 
 export default function Header() {
   const { address, user, isAdmin, connect, disconnect } = useWeb3()
-  const [isMenuOpen, setIsMenuOpen] = useState(false)
+  const [isMenuOpen, setIsMenuOpen] = React.useState(false)
   const pathname = usePathname()
 
   const navLinks = [
     { href: "/dashboard", label: "Dashboard", admin: false },
     { href: "/tokens", label: "Tokens", admin: false },
     { href: "/transfers", label: "Transferencias", admin: false },
+    { href: "/profile", label: "Perfil", admin: false },
     { href: "/admin/users", label: "Admin", admin: true },
   ].filter(link => !link.admin || isAdmin)
 
@@ -25,7 +26,7 @@ export default function Header() {
       {address && navLinks.map((link) => (
         <Button
           key={link.href}
-          component={CustomLink}
+          component={Link}
           href={link.href}
           onClick={onClick}
           sx={{
@@ -46,7 +47,7 @@ export default function Header() {
     <AppBar position="sticky" color="default" sx={{ bgcolor: 'background.paper', backdropFilter: 'blur(10px)', boxShadow: 'none', borderBottom: 1, borderColor: 'divider' }}>
       <Toolbar>
         <WidgetsIcon sx={{ mr: 1, color: 'primary.main' }} />
-        <Typography variant="h6" component={CustomLink} href="/" sx={{ flexGrow: 1, textDecoration: 'none', color: 'inherit', fontWeight: 'bold' }}>
+        <Typography variant="h6" component={Link} href="/" sx={{ flexGrow: 1, textDecoration: 'none', color: 'inherit', fontWeight: 'bold' }}>
           SupplyChain
         </Typography>
 

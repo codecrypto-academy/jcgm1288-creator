@@ -133,13 +133,13 @@ export default class Web3Service {
           const transferData = await this.contract.getTransfer(id)
           if (!transferData || !transferData.from) return null // Safety check
 
-          const token = await this.getToken(Number(transferData.tokenId))
+          const token = await this.getToken(transferData.tokenId)
 
           return {
-            id: Number(id),
+            id: id.toString(),
             from: transferData.from,
             to: transferData.to,
-            tokenId: Number(transferData.tokenId),
+            tokenId: transferData.tokenId.toString(),
             tokenName: token?.name,
             amount: this.toString(transferData.amount),
             status: Number(transferData.status),
@@ -159,13 +159,13 @@ export default class Web3Service {
       // Devuelve: id, name, totalSupply, features, parentId, creator, dateCreated
       const tokenData = await this.contract.getToken(tokenId)
       return {
-        id: Number(tokenData[0]),
+        id: tokenData[0].toString(),
         name: tokenData[1],
         totalSupply: this.toString(tokenData[2]),
         features: tokenData[3],
-        parentId: Number(tokenData[4]),
+        parentId: tokenData[4].toString(),
         creator: tokenData[5],
-        dateCreated: Number(tokenData[6]),
+        dateCreated: tokenData[6].toString(),
       }
     } catch (e) {
       console.error(`getToken (${tokenId}) error`, e)

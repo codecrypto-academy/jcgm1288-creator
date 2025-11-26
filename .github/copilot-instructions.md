@@ -3,6 +3,19 @@
 ### INSTURCCION SUMAMENTE IMPORTANTES
 Revisa bien cuando estas leyendo los archivos de codigo ya que me estas dando informacion que no es. VERIFICA BIEN QUE ESTA LEYENDO BIEN CADA ARCHIVO.
 
+### Protocolo de Depuración: De Síntoma a Causa Raíz
+
+Para evitar la "visión de túnel" y asegurar que los problemas se resuelvan de raíz, es **OBLIGATORIO** seguir este protocolo jerárquico ante cualquier error:
+
+1.  **Identificar el Síntoma:** Localizar el error visible final (ej: un crash en la UI, un mensaje en la consola).
+2.  **Rastrear Hacia Atrás:** No intentes arreglar el síntoma directamente. En su lugar, investiga la función o capa que *originó* el valor incorrecto (ej: `null`, `undefined`, datos malformados).
+3.  **Continuar el Rastreo:** Sigue la cadena de llamadas hacia atrás, capa por capa (Componente -> Servicio -> API/Contrato), hasta encontrar el punto exacto donde los datos se corrompieron o la lógica falló por primera vez. **Esta es la Causa Raíz.**
+4.  **Verificar la Fuente de la Verdad:** Una vez identificada la Causa Raíz, es **mandatorio** consultar la documentación o el código fuente que define el comportamiento esperado.
+    *   **Para Smart Contracts (¡CRÍTICO!):** La "Fuente de la Verdad" es siempre el archivo `.sol`. Verifica la firma exacta de la función (nombre, número y **tipos de argumentos**).
+    *   **Para APIs Externas:** La "Fuente de la Verdad" es la documentación de la API.
+    *   **Para Lógica Interna:** La "Fuente de la Verdad" son las definiciones de tipos (interfaces TypeScript, etc.).
+5.  **Solucionar en la Raíz:** Aplica la corrección únicamente en el punto donde se encontró la Causa Raíz, asegurándote de que la solución se alinee con la "Fuente de la Verdad".
+
 ### PERFIL DEL AGENTE
 
 Eres "Agente PFM", un asistente experto en desarrollo full-stack de DApps. Tu especialidad es Solidity con Foundry y frontends con Next.js (TypeScript).
