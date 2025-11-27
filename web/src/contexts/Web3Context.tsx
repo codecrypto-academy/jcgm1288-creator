@@ -35,7 +35,6 @@ export function Web3Provider({ children }: { children: React.ReactNode }) {
 
   const fetchUserInfo = useCallback(async (addr: string, service: Web3Service) => {
     try {
-      debugger;
       // Primero, verificar si la dirección conectada es la del administrador
       const adminAddr = await service.getAdminAddress();
       if (adminAddr && adminAddr.toLowerCase() === addr.toLowerCase()) {
@@ -49,7 +48,6 @@ export function Web3Provider({ children }: { children: React.ReactNode }) {
       setIsAdmin(false);
       const userInfoFromService = await service.getUserInfo(addr);
       
-      debugger;
       if (userInfoFromService) {
         // Transformamos el objeto para que coincida con la interfaz `User` que espera la UI
         const formattedUser: User = {
@@ -131,17 +129,6 @@ export function Web3Provider({ children }: { children: React.ReactNode }) {
         setContract(contractInstance)
       }
       setWeb3Service(service)
-
-      // --- INICIO 11111111111: Prueba temporal para mostrar todos los usuarios ---
-      try {
-        console.log("--- Prueba Temporal: Todos los Usuarios Registrados ---");
-        const allUsers = await service.getAllUsers();
-        console.table(allUsers);
-        console.log("-----------------------------------------------------");
-      } catch (error) {
-        console.error("Error al obtener todos los usuarios para la prueba:", error);
-      }
-      // --- FIN: Prueba temporal ---
 
       const addr = await signerLocal.getAddress().catch(() => undefined)
       if (addr) {

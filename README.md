@@ -10,7 +10,6 @@ Una aplicación descentralizada (DApp) full-stack para rastrear la cadena de sum
 - [Stack Tecnológico](#stack-tecnológico)
 - [Requisitos Previos](#requisitos-previos)
 - [Instalación y Configuración](#instalación-y-configuración)
-- [Configuración del Frontend](#configuración-del-frontend)
 - [Ejecución Local](#ejecución-local)
 - [Guía de Uso](#guía-de-uso)
 - [Testing](#testing)
@@ -42,6 +41,8 @@ Supply Chain Tracker es un sistema blockchain que permite rastrear productos a t
 ## 🎥 Vídeo Demostrativo
 
 A continuación, se muestra un vídeo que recorre la funcionalidad principal de la aplicación, desde el registro de usuarios hasta la transferencia y trazabilidad de un producto. Haz clic en la imagen para verlo:
+
+https://www.youtube.com/watch?v=dU04qNtDhIc
 
 [![Vídeo Demostrativo de Supply Chain Tracker](https://img.youtube.com/vi/dU04qNtDhIc/hqdefault.jpg)](https://www.youtube.com/watch?v=dU04qNtDhIc)
 
@@ -86,18 +87,6 @@ forge test
 ```bash
 cd web
 npm install
-cp .env.example .env.local  # En Windows/PowerShell: Copy-Item .env.example .env.local
-```
-
-## ⚙️ Configuración del Frontend
-
-Copia `.env.example` a `.env.local` y rellena los valores:
-
-```env
-NEXT_PUBLIC_RPC_URL=http://127.0.0.1:8545
-NEXT_PUBLIC_CONTRACT_ADDRESS=0x...     # Tras desplegar el contrato
-NEXT_PUBLIC_NETWORK_ID=31337           # Para Anvil
-NEXT_PUBLIC_ADMIN_ADDRESS=0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266
 ```
 
 ## 🏃 Ejecución Local
