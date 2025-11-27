@@ -86,15 +86,6 @@ contract SupplyChain {
     // =========================================================================
     constructor() {
         admin = msg.sender;
-        _nextUserId++;
-        users[_nextUserId] = User({
-            id: _nextUserId,
-            userAddress: msg.sender,
-            role: UserRole.Producer, // Admin can also act as a Producer for simplicity
-            status: UserStatus.Approved
-        });
-        addressToUserId[msg.sender] = _nextUserId;
-        userAddresses.push(msg.sender);
     }
 
     // =========================================================================
@@ -107,6 +98,7 @@ contract SupplyChain {
      */
     function requestUserRole(string memory _role) public {
         require(addressToUserId[msg.sender] == 0, "User already registered");
+        require(msg.sender != admin, "Admin cannot request a role");
 
         UserRole role;
         if (keccak256(abi.encodePacked(_role)) == keccak256(abi.encodePacked("Producer"))) {
@@ -164,6 +156,14 @@ contract SupplyChain {
      */
     function isAdmin(address _userAddress) public view returns (bool) {
         return _userAddress == admin;
+    }
+
+    /**
+     * @notice Obtiene la dirección del administrador del contrato.
+     * @return address La dirección del administrador.
+     */
+    function getAdmin() public view returns (address) {
+        return admin;
     }
 
     // =========================================================================

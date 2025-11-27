@@ -14,3 +14,7 @@
 #nprogress .spinner {
   display: none !important;
 }
+
+nextjs-portal {
+  display: none;
+}

@@ -3,6 +3,7 @@ import React, { useEffect, useState, useCallback } from "react"
 import { Button, Typography, Container, Box, CircularProgress, Alert } from "@mui/material"
 import AddCircleOutlineIcon from "@mui/icons-material/AddCircleOutline"
 import { useWeb3 } from "@/contexts/Web3Context"
+import { useRoleGuard } from "@/hooks/useRoleGuard"
 import FeatureCard from "@/components/FeatureCard"
 import CreateTokenModal from "@/components/tokens/CreateTokenModal"
 import TransferTokenModal from "@/components/tokens/TransferTokenModal"
@@ -17,7 +18,8 @@ interface Token {
 }
 
 export default function TokensPage() {
-	const { web3Service, address } = useWeb3()
+	useRoleGuard(['Producer', 'Factory', 'Retailer', 'Consumer'])
+	const { web3Service, address, user } = useWeb3()
 	const [tokens, setTokens] = useState<Token[]>([])
 	const [isLoading, setIsLoading] = useState(true)
 	const [isCreateTokenModalOpen, setIsCreateTokenModalOpen] = useState(false)
@@ -60,7 +62,11 @@ export default function TokensPage() {
 		fetchTokens()
 	}, [fetchTokens])
 
-	const handleOpenCreateTokenModal = () => setIsCreateTokenModalOpen(true)
+	const handleOpenCreateTokenModal = () => {
+		// Prevent Consumers from opening the create token modal
+		if (user && user.role === 'Consumer') return
+		setIsCreateTokenModalOpen(true)
+	}
 	const handleCloseCreateTokenModal = () => setIsCreateTokenModalOpen(false)
 
 	const handleOpenTransferModal = async (token: Token) => {
@@ -89,7 +95,12 @@ export default function TokensPage() {
 				<Typography variant="h4" component="h1" sx={{ fontWeight: "bold" }}>
 					Mis Tokens
 				</Typography>
-				<Button variant="contained" startIcon={<AddCircleOutlineIcon />} onClick={handleOpenCreateTokenModal}>
+				<Button
+					variant="contained"
+					startIcon={<AddCircleOutlineIcon />}
+					onClick={handleOpenCreateTokenModal}
+					disabled={Boolean(user && user.role === 'Consumer')}
+				>
 					Crear Token
 				</Button>
 			</Box>

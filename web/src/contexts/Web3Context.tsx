@@ -35,24 +35,40 @@ export function Web3Provider({ children }: { children: React.ReactNode }) {
 
   const fetchUserInfo = useCallback(async (addr: string, service: Web3Service) => {
     try {
-      const userInfo = await service.getUserInfo(addr);
-      setUser(userInfo as User | null);
-      if (userInfo) {
-        setUserRole(userInfo.role);
-      } else {
-        setUserRole(undefined);
-      }
-
+      debugger;
+      // Primero, verificar si la dirección conectada es la del administrador
       const adminAddr = await service.getAdminAddress();
       if (adminAddr && adminAddr.toLowerCase() === addr.toLowerCase()) {
         setIsAdmin(true);
-      } else {
-        setIsAdmin(false);
+        setUser(null); // El admin no es un 'usuario' con rol operativo
+        setUserRole(undefined);
+        return; // Detener la ejecución aquí si es admin
       }
-    } catch (error) {
-      console.error("Failed to fetch user info:", error);
-      setUser(null);
+      
+      // Si no es el admin, entonces no es admin y procedemos a buscar su info de usuario
       setIsAdmin(false);
+      const userInfoFromService = await service.getUserInfo(addr);
+      
+      debugger;
+      if (userInfoFromService) {
+        // Transformamos el objeto para que coincida con la interfaz `User` que espera la UI
+        const formattedUser: User = {
+          userAddress: userInfoFromService.userAddress,
+          role: userInfoFromService.roleName, // Usamos el `roleName` (string)
+          status: userInfoFromService.status,
+        };
+        setUser(formattedUser);
+        setUserRole(userInfoFromService.role); // Guardamos el rol numérico por separado
+      } else {
+        setUser(null);
+        setUserRole(undefined);
+      }
+
+    } catch (error) {
+      // Este catch ahora solo se activará si getUserInfo falla para un no-admin
+      console.error("Failed to fetch user info for non-admin:", error);
+      setUser(null);
+      setIsAdmin(false); // Aseguramos que no se quede como admin por error
     }
   }, []);
 
@@ -77,6 +93,8 @@ export function Web3Provider({ children }: { children: React.ReactNode }) {
         if (!accounts || accounts.length === 0) {
           disconnect()
         } else {
+          // Forzar un reseteo completo del estado de la app al cambiar de cuenta
+          window.location.reload();
           connect().catch(console.error)
         }
       }

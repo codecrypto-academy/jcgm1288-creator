@@ -1,14 +1,22 @@
 "use client"
-import React from 'react'
-import Link from 'next/link'
+import { useEffect } from 'react'
+import { useRouter } from 'next/navigation'
+import { useRoleGuard } from '../../hooks/useRoleGuard'
+import { Box, CircularProgress, Typography } from '@mui/material'
 
-export default function AdminIndex(){
+export default function AdminPage(){
+  useRoleGuard(['Admin'])
+  const router = useRouter()
+
+  useEffect(() => {
+    // Reemplaza la ruta actual por el panel de gestión de usuarios
+    router.replace('/admin/users')
+  }, [router])
+
   return (
-    <div className="space-y-4">
-      <h2 className="text-2xl font-semibold">Admin Panel</h2>
-      <div className="bg-white border p-4 rounded">
-        <Link href="/admin/users" className="px-3 py-1 bg-indigo-600 text-white rounded">Gestionar Usuarios</Link>
-      </div>
-    </div>
+    <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', height: '100vh' }}>
+      <CircularProgress />
+      <Typography sx={{ mt: 2 }}>Redirigiendo al panel de gestión de usuarios...</Typography>
+    </Box>
   )
 }

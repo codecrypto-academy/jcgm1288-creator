@@ -2,22 +2,15 @@
 import React, { useState, useEffect } from 'react'
 import UserTable, { User } from '../../../components/UserTable'
 import { useWeb3 } from '../../../contexts/Web3Context'
+import { useRoleGuard } from '../../../hooks/useRoleGuard'
 import { toast } from "sonner"
-import { useRouter } from 'next/navigation'
 import { Box, Container, Typography, CircularProgress, Alert } from '@mui/material'
 
 export default function AdminUsersPage() {
-  const { web3Service, user, isAdmin } = useWeb3()
+  useRoleGuard(['Admin'])
+  const { web3Service } = useWeb3()
   const [users, setUsers] = useState<User[]>([])
   const [loading, setLoading] = useState(true)
-  const router = useRouter()
-
-  useEffect(() => {
-    // Protección de la ruta
-    if (user && !isAdmin) {
-      router.push('/') // Redirige si no es Admin
-    }
-  }, [user, isAdmin, router])
 
 	const shortAddress = (address: string) => {
 		if (!address) return ""
@@ -25,7 +18,7 @@ export default function AdminUsersPage() {
 	}
 
   async function fetchUsers() {
-    if (!web3Service || !isAdmin) return
+    if (!web3Service) return
     setLoading(true)
     const fetchedUsers = await web3Service.getAllUsers()
     // Mapeo adicional por si el contrato devuelve los enums como números
@@ -40,7 +33,7 @@ export default function AdminUsersPage() {
 
   useEffect(() => {
     fetchUsers()
-  }, [web3Service, user])
+  }, [web3Service])
 
   // Función para aprobar un usuario
   async function approveUser(userAddress: string) {
@@ -72,15 +65,6 @@ export default function AdminUsersPage() {
         error: 'Error al rechazar el usuario.',
       }
     );
-  }
-
-  // Renderizado condicional mientras se verifica el rol
-  if (!isAdmin) {
-    return (
-      <Container sx={{ py: 4 }}>
-        <p>Verificando permisos...</p>
-      </Container>
-    )
   }
 
   return (

@@ -2,12 +2,14 @@
 import React, { useEffect, useState } from 'react'
 import TransferList, { Transfer } from '../../components/TransferList'
 import { useWeb3 } from '../../contexts/Web3Context'
+import { useRoleGuard } from '../../hooks/useRoleGuard'
 import { toast } from 'sonner'
 import { Container, Box, Typography } from '@mui/material'
 
 const TransferStatus = ['Pending', 'Accepted', 'Rejected']
 
 export default function TransfersPage() {
+  useRoleGuard(['Producer', 'Factory', 'Retailer', 'Consumer'])
   const { address, web3Service } = useWeb3()
   const [transfers, setTransfers] = useState<Transfer[]>([])
 

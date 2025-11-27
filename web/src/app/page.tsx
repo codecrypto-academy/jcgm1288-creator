@@ -1,6 +1,7 @@
 "use client"
-import { useState } from "react"
+import { useState, useEffect } from "react"
 import Link from "next/link"
+import { useRouter } from "next/navigation"
 import {
 	Button,
 	Card,
@@ -23,7 +24,6 @@ import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline"
 import WidgetsIcon from "@mui/icons-material/Widgets"
 import FeatureCard from "@/components/FeatureCard"
 import { useWeb3 } from "@/contexts/Web3Context"
-import toast from "react-hot-toast"
 
 const rolesInfo = [
 	{
@@ -62,7 +62,7 @@ function RegisterForm() {
 
 	const handleRegister = async () => {
 		if (!selectedRole || !web3Service) {
-			toast.error(!selectedRole ? "Por favor, selecciona un rol." : "El servicio Web3 no está disponible.")
+			console.error(!selectedRole ? "Por favor, selecciona un rol." : "El servicio Web3 no está disponible.")
 			return
 		}
 
@@ -70,14 +70,13 @@ function RegisterForm() {
 		try {
 			const tx = await web3Service.requestUserRole(selectedRole)
 			if (tx) {
-				toast.success("¡Solicitud enviada! Esperando aprobación.")
+				console.log("¡Solicitud enviada! Refrescando estado del usuario...")
 				if (refetchUser) await refetchUser()
 			} else {
 				throw new Error("La transacción no se completó.")
 			}
 		} catch (error) {
 			console.error("Error al registrar usuario:", error)
-			toast.error("Ocurrió un error durante el registro.")
 		} finally {
 			setIsLoading(false)
 		}
@@ -88,7 +87,7 @@ function RegisterForm() {
 			<Card>
 				<CardContent sx={{ p: 4, textAlign: 'center' }}>
 					<Typography variant="h5" component="h2" gutterBottom>
-						Finaliza tu Registro
+						Ingresa tu Rol
 					</Typography>
 					<Typography variant="body2" color="text.secondary" sx={{ mb: 3 }}>
 						Para interactuar con la DApp, selecciona tu rol en la cadena de suministro.
@@ -143,10 +142,11 @@ function PendingApproval() {
 
 // --- Página Principal ---
 export default function HomePage() {
-	const { address, user } = useWeb3()
+	const router = useRouter()
+	const { address, user, isAdmin, isInitialized } = useWeb3()
 
-	// 1. Conectado pero no registrado
-	if (address && !user) {
+	// 1. Conectado pero no registrado Y NO es admin
+	if (address && !user && !isAdmin) {
 		return <RegisterForm />
 	}
 

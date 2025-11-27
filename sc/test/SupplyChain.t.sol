@@ -249,6 +249,8 @@ contract SupplyChainTest is Test {
 
     function testConsumerCannotTransfer() public {
         // 1. Setup participants
+        vm.prank(producer);
+        supplyChain.requestUserRole("Producer");
         vm.prank(retailer);
         supplyChain.requestUserRole("Retailer");
         vm.prank(consumer);
@@ -257,17 +259,18 @@ contract SupplyChainTest is Test {
         supplyChain.requestUserRole("Factory");
 
         vm.startPrank(admin);
+        supplyChain.changeStatusUser(producer, SupplyChain.UserStatus.Approved);
         supplyChain.changeStatusUser(retailer, SupplyChain.UserStatus.Approved);
         supplyChain.changeStatusUser(consumer, SupplyChain.UserStatus.Approved);
         supplyChain.changeStatusUser(factory, SupplyChain.UserStatus.Approved);
         vm.stopPrank();
 
-        // 2. Admin (as Producer) creates a token and gets it to the Retailer via a Factory
-        vm.prank(admin);
-        supplyChain.createToken("Final Product", 50, "", 0); // Token ID 1 (Admin is producer)
+        // 2. A real producer creates a token and gets it to the Retailer
+        vm.prank(producer);
+        supplyChain.createToken("Final Product", 50, "", 0); // Token ID 1
 
-        vm.prank(admin);
-        supplyChain.transfer(factory, 1, 20); // Admin(Producer) -> Factory
+        vm.prank(producer);
+        supplyChain.transfer(factory, 1, 20); // Producer -> Factory
         vm.prank(factory);
         supplyChain.acceptTransfer(0);
 
@@ -297,12 +300,12 @@ contract SupplyChainTest is Test {
     function testEvents() public {
         vm.prank(producer);
         vm.expectEmit(true, true, true, true);
-        emit SupplyChain.UserRoleRequested(2, producer, SupplyChain.UserRole.Producer);
+        emit SupplyChain.UserRoleRequested(1, producer, SupplyChain.UserRole.Producer);
         supplyChain.requestUserRole("Producer");
 
         vm.prank(admin);
         vm.expectEmit(true, true, true, true);
-        emit SupplyChain.UserStatusChanged(2, producer, SupplyChain.UserStatus.Approved);
+        emit SupplyChain.UserStatusChanged(1, producer, SupplyChain.UserStatus.Approved);
         supplyChain.changeStatusUser(producer, SupplyChain.UserStatus.Approved);
 
         vm.prank(producer);

@@ -91,8 +91,8 @@ export default class Web3Service {
   async getAdminAddress() {
     if (!this.contract) return null;
     try {
-      // Llamamos a la variable pública 'admin' como si fuera una función
-      return await this.contract.admin();
+      // Llamamos a la nueva función getAdmin() del contrato
+      return await this.contract.getAdmin();
     } catch (e) {
       console.error('getAdminAddress error', e);
       return null;
@@ -153,11 +153,43 @@ export default class Web3Service {
     }
   }
 
-  async getToken(tokenId: number) {
+  async getToken(tokenId: number | string | bigint | any) {
     if (!this.contract) return null
     try {
+      // Normalizar tokenId: aceptar number | string | BigInt | BigNumber-like
+      if (tokenId == null) {
+        console.error('getToken called with null/undefined tokenId')
+        return null
+      }
+      let arg: any = tokenId
+      if (typeof tokenId === 'string') {
+        // Sólo permitir cadenas numéricas
+        if (!/^\\d+$/.test(tokenId)) {
+          console.error('getToken invalid string tokenId:', tokenId)
+          return null
+        }
+        // ethers acepta string decimal as BigNumberish
+        arg = tokenId
+      } else if (typeof tokenId === 'number') {
+        if (!Number.isFinite(tokenId) || Number.isNaN(tokenId)) {
+          console.error('getToken invalid number tokenId:', tokenId)
+          return null
+        }
+        arg = tokenId
+      } else if (typeof tokenId === 'bigint') {
+        arg = tokenId
+      } else if (tokenId && typeof tokenId.toString === 'function') {
+        // Could be a BigNumber-like; use its string representation
+        const s = tokenId.toString()
+        if (!/^\\d+$/.test(s)) {
+          console.error('getToken invalid tokenId object:', tokenId)
+          return null
+        }
+        arg = s
+      }
+
       // Devuelve: id, name, totalSupply, features, parentId, creator, dateCreated
-      const tokenData = await this.contract.getToken(tokenId)
+      const tokenData = await this.contract.getToken(arg)
       return {
         id: tokenData[0].toString(),
         name: tokenData[1],
@@ -173,10 +205,25 @@ export default class Web3Service {
     }
   }
 
-  async getTokenBalance(tokenId: number, address: string) {
+  async getTokenBalance(tokenId: number | string | bigint | any, address: string) {
     if (!this.contract) return '0';
     try {
-      const balance = await this.contract.getTokenBalance(tokenId, address);
+      if (tokenId == null) return '0'
+      let arg: any = tokenId
+      if (typeof tokenId === 'string') {
+        if (!/^\d+$/.test(tokenId)) return '0'
+        arg = tokenId
+      } else if (typeof tokenId === 'number') {
+        if (!Number.isFinite(tokenId) || Number.isNaN(tokenId)) return '0'
+        arg = tokenId
+      } else if (typeof tokenId === 'bigint') {
+        arg = tokenId
+      } else if (tokenId && typeof tokenId.toString === 'function') {
+        const s = tokenId.toString()
+        if (!/^\d+$/.test(s)) return '0'
+        arg = s
+      }
+      const balance = await this.contract.getTokenBalance(arg, address);
       return this.toString(balance);
     } catch (e) {
       console.error(`getTokenBalance (${tokenId}, ${address}) error`, e);

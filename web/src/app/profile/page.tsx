@@ -1,6 +1,7 @@
 "use client"
 import React, { useEffect, useState } from 'react'
 import { useWeb3 } from '../../contexts/Web3Context'
+import { useRoleGuard } from '../../hooks/useRoleGuard'
 import { Container, Typography, Box, Grid, CircularProgress, Alert } from '@mui/material'
 import FeatureCard from '../../components/FeatureCard'
 
@@ -15,6 +16,7 @@ interface Token {
 }
 
 export default function ProfilePage() {
+  useRoleGuard(['Producer', 'Factory', 'Retailer', 'Consumer'])
   const { address, user, web3Service } = useWeb3()
   const [tokens, setTokens] = useState<Token[]>([])
   const [loading, setLoading] = useState(true)
@@ -36,7 +38,7 @@ export default function ProfilePage() {
         }
 
         const tokenDetailsPromises = tokenIds.map(async (id: any) => {
-          const tokenId = id.toString();
+          const tokenId = Number(id);
           const token = await web3Service.getToken(tokenId);
           if (!token) return null;
           const balance = await web3Service.getTokenBalance(tokenId, address);
@@ -45,7 +47,7 @@ export default function ProfilePage() {
             name: token.name,
             creator: token.creator,
             totalSupply: token.totalSupply,
-            parentId: token.parentId !== '0' ? token.parentId.toString() : null,
+            parentId: token.parentId !== 0 ? token.parentId : null,
             balance: balance.toString(),
           };
         });
@@ -80,7 +82,7 @@ export default function ProfilePage() {
         <Typography><strong>Dirección:</strong> {address}</Typography>
         {user && (
           <>
-            <Typography><strong>Rol:</strong> {user.roleName}</Typography>
+            <Typography><strong>Rol:</strong> {user.role}</Typography>
             <Typography><strong>Estado:</strong> {user.status}</Typography>
           </>
         )}

@@ -13,17 +13,25 @@ export default function Header() {
   const pathname = usePathname()
 
   const navLinks = [
-    { href: "/dashboard", label: "Dashboard", admin: false },
-    { href: "/tokens", label: "Tokens", admin: false },
-    { href: "/transfers", label: "Transferencias", admin: false },
-    { href: "/profile", label: "Perfil", admin: false },
-    { href: "/admin/users", label: "Admin", admin: true },
-  ].filter(link => !link.admin || isAdmin)
+    { href: "/dashboard", label: "Dashboard", adminOnly: false, userOnly: true },
+    { href: "/tokens", label: "Mis Tokens", adminOnly: false, userOnly: true },
+    { href: "/transfers", label: "Mis Transferencias", adminOnly: false, userOnly: true },
+    { href: "/profile", label: "Perfil", adminOnly: false, userOnly: true }, // Visible solo para usuarios
+    { href: "/admin/users", label: "Panel Admin", adminOnly: true, userOnly: false },
+  ].filter(link => {
+    if (isAdmin) {
+      // Si es admin, solo mostrar links que no son exclusivos de usuario
+      return !link.userOnly;
+    } else {
+      // Si no es admin, solo mostrar links que no son exclusivos de admin
+      return !link.adminOnly;
+    }
+  });
 
 
   const NavLinks = ({ onClick }: { onClick?: () => void }) => (
     <>
-      {address && navLinks.map((link) => (
+      {address && (isAdmin || (user && user.status === 'Approved')) && navLinks.map((link) => (
         <Button
           key={link.href}
           component={Link}
@@ -56,9 +64,9 @@ export default function Header() {
           <NavLinks />
           {address ? (
             <Box sx={{ display: 'inline-flex', alignItems: 'center' }}>
-              {user && user.status === 'Approved' && (
+              {(isAdmin || (user && user.status === 'Approved')) && (
                 <Chip
-                  label={isAdmin ? 'Admin' : user.roleName}
+                  label={isAdmin ? 'Admin' : user.role}
                   size="small"
                   sx={{ mr: 2 }}
                   variant="outlined"
