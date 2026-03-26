@@ -1,0 +1,11 @@
+# Node
+node_modules/
+dist/
+
+# Transpiled files
+*.js
+*.d.ts
+
+# Misc
+.DS_Store
+*.log

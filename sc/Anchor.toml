@@ -1,0 +1,21 @@
+[toolchain]
+
+[features]
+seeds = false
+skip-lint = false
+
+[programs.localnet]
+sc = "6YrF8HiZeC3VSGZWHvYyfKsPyLTqdMJdnpcbnBbVijRo"
+
+[registry]
+url = "https://api.apr.dev"
+
+[provider]
+cluster = "Localnet"
+wallet = "~/.config/solana/id.json"
+
+[scripts]
+test = "ANCHOR_WORKSPACE=/mnt/c/PFM\\ RUST/SC/sc npx ts-mocha -p ./tests/tsconfig.json -t 1000000 ./tests/*.ts"
+
+[test]
+startup_wait = 200000

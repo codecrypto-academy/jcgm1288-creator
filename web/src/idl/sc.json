@@ -1,0 +1,1455 @@
+{
+  "address": "6YrF8HiZeC3VSGZWHvYyfKsPyLTqdMJdnpcbnBbVijRo",
+  "metadata": {
+    "name": "sc",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Created with Anchor"
+  },
+  "instructions": [
+    {
+      "name": "approve_actor",
+      "discriminator": [
+        52,
+        169,
+        14,
+        217,
+        98,
+        242,
+        219,
+        202
+      ],
+      "accounts": [
+        {
+          "name": "program_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "actor_account",
+          "writable": true
+        },
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "program_config"
+          ]
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "create_milk_batch",
+      "discriminator": [
+        163,
+        215,
+        205,
+        144,
+        193,
+        186,
+        74,
+        34
+      ],
+      "accounts": [
+        {
+          "name": "program_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "milk_batch",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  105,
+                  108,
+                  107,
+                  95,
+                  98,
+                  97,
+                  116,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "wallet"
+              },
+              {
+                "kind": "account",
+                "path": "program_config.next_batch_id",
+                "account": "ProgramConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "actor_account",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  99,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "wallet"
+              }
+            ]
+          }
+        },
+        {
+          "name": "wallet",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "farm_name",
+          "type": "string"
+        },
+        {
+          "name": "volume_liters",
+          "type": "u64"
+        },
+        {
+          "name": "fat_percentage",
+          "type": "u8"
+        },
+        {
+          "name": "creation_temp_celsius",
+          "type": "i8"
+        }
+      ]
+    },
+    {
+      "name": "distribute_batch",
+      "discriminator": [
+        75,
+        80,
+        138,
+        222,
+        195,
+        82,
+        91,
+        34
+      ],
+      "accounts": [
+        {
+          "name": "milk_batch",
+          "writable": true
+        },
+        {
+          "name": "actor_account",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  99,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "wallet"
+              }
+            ]
+          }
+        },
+        {
+          "name": "wallet",
+          "writable": true,
+          "signer": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "initialize",
+      "discriminator": [
+        175,
+        175,
+        109,
+        31,
+        13,
+        152,
+        155,
+        237
+      ],
+      "accounts": [
+        {
+          "name": "program_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "issue_certificate",
+      "discriminator": [
+        61,
+        197,
+        55,
+        28,
+        159,
+        18,
+        132,
+        128
+      ],
+      "accounts": [
+        {
+          "name": "program_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "milk_batch",
+          "writable": true
+        },
+        {
+          "name": "certificate",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  101,
+                  114,
+                  116,
+                  105,
+                  102,
+                  105,
+                  99,
+                  97,
+                  116,
+                  101
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "milk_batch.id",
+                "account": "MilkBatch"
+              },
+              {
+                "kind": "account",
+                "path": "program_config.next_certificate_id",
+                "account": "ProgramConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "actor_account",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  99,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "wallet"
+              }
+            ]
+          }
+        },
+        {
+          "name": "wallet",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "cert_type",
+          "type": "string"
+        },
+        {
+          "name": "ipfs_hash",
+          "type": "string"
+        },
+        {
+          "name": "expiry_date",
+          "type": "i64"
+        }
+      ]
+    },
+    {
+      "name": "process_uht_and_package",
+      "discriminator": [
+        7,
+        209,
+        163,
+        160,
+        135,
+        245,
+        212,
+        205
+      ],
+      "accounts": [
+        {
+          "name": "milk_batch",
+          "writable": true
+        },
+        {
+          "name": "actor_account",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  99,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "wallet"
+              }
+            ]
+          }
+        },
+        {
+          "name": "wallet",
+          "writable": true,
+          "signer": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "receive_at_plant",
+      "discriminator": [
+        229,
+        250,
+        44,
+        186,
+        174,
+        165,
+        13,
+        244
+      ],
+      "accounts": [
+        {
+          "name": "milk_batch",
+          "writable": true
+        },
+        {
+          "name": "actor_account",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  99,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "wallet"
+              }
+            ]
+          }
+        },
+        {
+          "name": "wallet",
+          "writable": true,
+          "signer": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "record_telemetry",
+      "discriminator": [
+        42,
+        253,
+        255,
+        103,
+        185,
+        29,
+        208,
+        94
+      ],
+      "accounts": [
+        {
+          "name": "telemetry_event",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  116,
+                  101,
+                  108,
+                  101,
+                  109,
+                  101,
+                  116,
+                  114,
+                  121
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "milk_batch.id",
+                "account": "MilkBatch"
+              },
+              {
+                "kind": "account",
+                "path": "milk_batch.event_count",
+                "account": "MilkBatch"
+              }
+            ]
+          }
+        },
+        {
+          "name": "milk_batch",
+          "writable": true
+        },
+        {
+          "name": "actor_account",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  99,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "wallet"
+              }
+            ]
+          }
+        },
+        {
+          "name": "wallet",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "gps_location",
+          "type": "string"
+        },
+        {
+          "name": "temperature_celsius",
+          "type": "i8"
+        }
+      ]
+    },
+    {
+      "name": "register_actor",
+      "discriminator": [
+        113,
+        25,
+        196,
+        156,
+        92,
+        79,
+        15,
+        151
+      ],
+      "accounts": [
+        {
+          "name": "actor_account",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  99,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "wallet"
+              }
+            ]
+          }
+        },
+        {
+          "name": "wallet",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "role",
+          "type": {
+            "defined": {
+              "name": "ActorRole"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "revoke_certificate",
+      "discriminator": [
+        236,
+        5,
+        130,
+        119,
+        9,
+        164,
+        130,
+        122
+      ],
+      "accounts": [
+        {
+          "name": "certificate",
+          "writable": true
+        },
+        {
+          "name": "actor_account",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  99,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "wallet"
+              }
+            ]
+          }
+        },
+        {
+          "name": "wallet",
+          "writable": true,
+          "signer": true
+        }
+      ],
+      "args": [
+        {
+          "name": "reason",
+          "type": "string"
+        }
+      ]
+    },
+    {
+      "name": "transfer_custody",
+      "discriminator": [
+        183,
+        149,
+        207,
+        218,
+        216,
+        15,
+        178,
+        48
+      ],
+      "accounts": [
+        {
+          "name": "milk_batch",
+          "writable": true
+        },
+        {
+          "name": "actor_account",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  99,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "wallet"
+              }
+            ]
+          }
+        },
+        {
+          "name": "wallet",
+          "writable": true,
+          "signer": true
+        }
+      ],
+      "args": [
+        {
+          "name": "new_owner",
+          "type": "pubkey"
+        }
+      ]
+    },
+    {
+      "name": "transfer_partial_custody",
+      "discriminator": [
+        87,
+        155,
+        254,
+        22,
+        164,
+        103,
+        104,
+        169
+      ],
+      "accounts": [
+        {
+          "name": "program_config",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  111,
+                  110,
+                  102,
+                  105,
+                  103
+                ]
+              }
+            ]
+          }
+        },
+        {
+          "name": "milk_batch",
+          "writable": true
+        },
+        {
+          "name": "new_milk_batch",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  105,
+                  108,
+                  107,
+                  95,
+                  98,
+                  97,
+                  116,
+                  99,
+                  104
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "wallet"
+              },
+              {
+                "kind": "account",
+                "path": "program_config.next_batch_id",
+                "account": "ProgramConfig"
+              }
+            ]
+          }
+        },
+        {
+          "name": "actor_account",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  99,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "wallet"
+              }
+            ]
+          }
+        },
+        {
+          "name": "wallet",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "new_owner",
+          "type": "pubkey"
+        },
+        {
+          "name": "volume_to_transfer",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "upload_lab_results",
+      "discriminator": [
+        248,
+        134,
+        221,
+        160,
+        146,
+        87,
+        181,
+        222
+      ],
+      "accounts": [
+        {
+          "name": "milk_batch",
+          "writable": true
+        },
+        {
+          "name": "actor_account",
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  97,
+                  99,
+                  116,
+                  111,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "wallet"
+              }
+            ]
+          }
+        },
+        {
+          "name": "wallet",
+          "writable": true,
+          "signer": true
+        }
+      ],
+      "args": [
+        {
+          "name": "_ipfs_hash",
+          "type": "string"
+        },
+        {
+          "name": "passed",
+          "type": "bool"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Actor",
+      "discriminator": [
+        46,
+        77,
+        47,
+        204,
+        204,
+        54,
+        34,
+        88
+      ]
+    },
+    {
+      "name": "Certificate",
+      "discriminator": [
+        202,
+        229,
+        222,
+        220,
+        116,
+        20,
+        74,
+        67
+      ]
+    },
+    {
+      "name": "MilkBatch",
+      "discriminator": [
+        81,
+        179,
+        43,
+        233,
+        64,
+        1,
+        88,
+        28
+      ]
+    },
+    {
+      "name": "ProgramConfig",
+      "discriminator": [
+        196,
+        210,
+        90,
+        231,
+        144,
+        149,
+        140,
+        63
+      ]
+    },
+    {
+      "name": "TelemetryEvent",
+      "discriminator": [
+        220,
+        167,
+        194,
+        135,
+        68,
+        127,
+        147,
+        17
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "BatchRejected",
+      "discriminator": [
+        189,
+        100,
+        220,
+        26,
+        15,
+        234,
+        58,
+        66
+      ]
+    },
+    {
+      "name": "BatchStatusChanged",
+      "discriminator": [
+        206,
+        91,
+        111,
+        238,
+        111,
+        6,
+        187,
+        131
+      ]
+    },
+    {
+      "name": "CertificateIssued",
+      "discriminator": [
+        62,
+        59,
+        26,
+        207,
+        181,
+        234,
+        201,
+        52
+      ]
+    },
+    {
+      "name": "CertificateRevoked",
+      "discriminator": [
+        99,
+        180,
+        224,
+        20,
+        200,
+        221,
+        133,
+        47
+      ]
+    },
+    {
+      "name": "ColdChainAlert",
+      "discriminator": [
+        35,
+        254,
+        8,
+        125,
+        68,
+        246,
+        129,
+        219
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "Unauthorized",
+      "msg": "El actor no tiene el rol autorizado para esta acción."
+    },
+    {
+      "code": 6001,
+      "name": "NotCurrentOwner",
+      "msg": "No eres el custodio actual del lote."
+    },
+    {
+      "code": 6002,
+      "name": "InvalidState",
+      "msg": "El lote no se encuentra en el estado requerido."
+    },
+    {
+      "code": 6003,
+      "name": "UnauthorizedAdmin",
+      "msg": "Solo la cuenta master puede aprobar usuarios."
+    },
+    {
+      "code": 6004,
+      "name": "NotActive",
+      "msg": "El usuario no ha sido aprobado o esta desactivado."
+    },
+    {
+      "code": 6005,
+      "name": "InvalidVolume",
+      "msg": "El volumen a transferir debe ser mayor a 0 y menor al volumen total del lote."
+    }
+  ],
+  "types": [
+    {
+      "name": "Actor",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "wallet",
+            "type": "pubkey"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "role",
+            "type": {
+              "defined": {
+                "name": "ActorRole"
+              }
+            }
+          },
+          {
+            "name": "is_active",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ActorRole",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "DairyFarmer"
+          },
+          {
+            "name": "Transporter"
+          },
+          {
+            "name": "UhtProcessor"
+          },
+          {
+            "name": "QualityLab"
+          },
+          {
+            "name": "Distributor"
+          },
+          {
+            "name": "Authority"
+          }
+        ]
+      }
+    },
+    {
+      "name": "BatchRejected",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "batch_id",
+            "type": "u64"
+          },
+          {
+            "name": "reason",
+            "type": "string"
+          },
+          {
+            "name": "lab_pubkey",
+            "type": "pubkey"
+          }
+        ]
+      }
+    },
+    {
+      "name": "BatchStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "RawMilkStored"
+          },
+          {
+            "name": "InTransit"
+          },
+          {
+            "name": "PlantReceived"
+          },
+          {
+            "name": "UhtProcessed"
+          },
+          {
+            "name": "LabTested"
+          },
+          {
+            "name": "Packaged"
+          },
+          {
+            "name": "Distributed"
+          },
+          {
+            "name": "Rejected"
+          }
+        ]
+      }
+    },
+    {
+      "name": "BatchStatusChanged",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "batch_id",
+            "type": "u64"
+          },
+          {
+            "name": "new_status",
+            "type": {
+              "defined": {
+                "name": "BatchStatus"
+              }
+            }
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Certificate",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": "u64"
+          },
+          {
+            "name": "batch_id",
+            "type": "u64"
+          },
+          {
+            "name": "certificate_type",
+            "type": "string"
+          },
+          {
+            "name": "issuer",
+            "type": "pubkey"
+          },
+          {
+            "name": "document_hash",
+            "type": "string"
+          },
+          {
+            "name": "issued_date",
+            "type": "i64"
+          },
+          {
+            "name": "expiry_date",
+            "type": "i64"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "CertificateStatus"
+              }
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CertificateIssued",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "certificate_id",
+            "type": "u64"
+          },
+          {
+            "name": "batch_id",
+            "type": "u64"
+          },
+          {
+            "name": "certificate_type",
+            "type": "string"
+          },
+          {
+            "name": "issuer",
+            "type": "pubkey"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CertificateRevoked",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "certificate_id",
+            "type": "u64"
+          },
+          {
+            "name": "batch_id",
+            "type": "u64"
+          },
+          {
+            "name": "reason",
+            "type": "string"
+          },
+          {
+            "name": "revoker",
+            "type": "pubkey"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "CertificateStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Valid"
+          },
+          {
+            "name": "Expired"
+          },
+          {
+            "name": "Revoked"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ColdChainAlert",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "batch_id",
+            "type": "u64"
+          },
+          {
+            "name": "recorded_temp",
+            "type": "i8"
+          },
+          {
+            "name": "location",
+            "type": "string"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          },
+          {
+            "name": "message",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "MilkBatch",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "id",
+            "type": "u64"
+          },
+          {
+            "name": "farmer",
+            "type": "pubkey"
+          },
+          {
+            "name": "current_owner",
+            "type": "pubkey"
+          },
+          {
+            "name": "farm_name",
+            "type": "string"
+          },
+          {
+            "name": "volume_liters",
+            "type": "u64"
+          },
+          {
+            "name": "fat_percentage",
+            "type": "u8"
+          },
+          {
+            "name": "creation_temp_celsius",
+            "type": "i8"
+          },
+          {
+            "name": "date_created",
+            "type": "i64"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "BatchStatus"
+              }
+            }
+          },
+          {
+            "name": "event_count",
+            "type": "u32"
+          },
+          {
+            "name": "certificate_count",
+            "type": "u32"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ProgramConfig",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "next_batch_id",
+            "type": "u64"
+          },
+          {
+            "name": "next_certificate_id",
+            "type": "u64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "TelemetryEvent",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "batch_id",
+            "type": "u64"
+          },
+          {
+            "name": "actor",
+            "type": "pubkey"
+          },
+          {
+            "name": "gps_location",
+            "type": "string"
+          },
+          {
+            "name": "temperature_celsius",
+            "type": "i8"
+          },
+          {
+            "name": "timestamp",
+            "type": "i64"
+          },
+          {
+            "name": "is_alert",
+            "type": "bool"
+          }
+        ]
+      }
+    }
+  ]
+}
