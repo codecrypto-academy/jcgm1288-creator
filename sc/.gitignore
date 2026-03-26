@@ -1,0 +1,29 @@
+# Anchor
+.anchor/
+target/
+test-ledger/
+
+# Node Core
+node_modules/
+dist/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Keypairs & environments
+*.json
+!package.json
+!tsconfig.json
+!Anchor.toml
+.env*
+!.env.example
+
+# OS / Editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
+*~
+
+# Rust
+Cargo.lock
